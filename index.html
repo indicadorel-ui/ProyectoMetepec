@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis Territorial y Socioeconómico de Metepec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============ TOKENS ============ */
+    :root{
+      --bg-canvas:#F8FAFC;
+      --bg-card:#FFFFFF;
+      --border-subtle:#E2E8F0;
+      --text-primary:#0F172A;
+      --text-secondary:#475569;
+      --text-muted:#64748B;
+      --accent-blue:#2563EB;
+      --accent-blue-soft:#EFF6FF;
+      --accent-indigo:#4F46E5;
+      --accent-indigo-soft:#EEF2FF;
+      --accent-emerald:#10B981;
+      --accent-emerald-soft:#ECFDF5;
+      --accent-amber:#D97706;
+      --accent-rose:#DC2626;
+      --shadow-bento:0 4px 20px -2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.02);
+      --shadow-bento-hover:0 12px 28px -6px rgba(15,23,42,.07);
+      --radius-lg:20px;
+      --radius-md:14px;
+      --nav-space:6.5rem;
+    }
+
+    /* ============ BASE ============ */
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      background-color:var(--bg-canvas);
+      color:var(--text-primary);
+      min-height:100vh;
+      padding:2.5rem 2.5rem var(--nav-space);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37,99,235,.04) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16,185,129,.04) 0px, transparent 50%);
+      background-attachment:fixed;
+    }
+    h1,h2,h3,.font-display{font-family:'Plus Jakarta Sans',sans-serif;}
+    .font-mono{font-family:'JetBrains Mono',monospace;}
+
+    /* ============ SLIDE SYSTEM ============ */
+    .slide{display:none;}
+    .slide.active{
+      display:flex;
+      justify-content:center;
+      min-height:calc(100vh - 2.5rem - var(--nav-space));
+      animation:fadeSlideUp .55s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes fadeSlideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+    .slide-container{
+      width:100%;
+      max-width:1240px;
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:1.5rem;
+    }
+    #d1 .slide-container{grid-template-rows:1fr auto;}
+    #d4 .slide-container{grid-template-rows:auto auto 1fr;}
+    #d8 .slide-container{max-width:1340px;}
+
+    /* ============ SHARED COMPONENTS ============ */
+    .slide-header{
+      display:flex;justify-content:space-between;align-items:flex-end;
+      gap:1rem;padding:0 .5rem;flex-wrap:wrap;
+    }
+    .slide-tag{
+      font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;
+      color:var(--accent-blue);text-transform:uppercase;letter-spacing:.06em;
+      margin-bottom:.35rem;
+    }
+    .slide-title{
+      font-size:1.85rem;font-weight:800;color:var(--text-primary);
+      letter-spacing:-.02em;line-height:1.2;
+    }
+    .slide-counter{
+      font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--text-muted);
+      background:var(--bg-card);padding:.4rem .8rem;
+      border:1px solid var(--border-subtle);border-radius:999px;
+    }
+    .bento-card{
+      background:var(--bg-card);
+      border:1px solid var(--border-subtle);
+      border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-bento);
+      padding:2rem;
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+    .bento-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-bento-hover);}
+
+    /* ============ NAVIGATION ============ */
+    .slide-nav{
+      position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);
+      z-index:800;display:flex;align-items:center;gap:.4rem;padding:.45rem;
+      background:rgba(255,255,255,.88);
+      backdrop-filter:blur(14px) saturate(180%);
+      -webkit-backdrop-filter:blur(14px) saturate(180%);
+      border:1px solid var(--border-subtle);border-radius:999px;
+      box-shadow:0 10px 34px -8px rgba(15,23,42,.18), 0 1px 3px rgba(15,23,42,.04);
+    }
+    .nav-btn{
+      width:36px;height:36px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;border-radius:999px;
+      border:1px solid var(--border-subtle);background:var(--bg-card);
+      color:var(--text-secondary);cursor:pointer;
+      transition:background .18s, color .18s, border-color .18s, opacity .18s;
+    }
+    .nav-btn:hover:not(:disabled){background:var(--accent-blue-soft);color:var(--accent-blue);border-color:rgba(37,99,235,.28);}
+    .nav-btn:disabled{opacity:.3;cursor:not-allowed;}
+    .nav-dots{display:flex;align-items:center;gap:.25rem;}
+    .nav-dot{
+      min-width:32px;height:32px;padding:0 .55rem;border:none;border-radius:999px;
+      background:transparent;font-family:'JetBrains Mono',monospace;
+      font-size:.72rem;font-weight:600;color:var(--text-muted);cursor:pointer;
+      transition:background .18s, color .18s, box-shadow .18s;
+    }
+    .nav-dot:hover{background:var(--bg-canvas);color:var(--text-primary);}
+    .nav-dot.active{background:var(--accent-blue);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.32);}
+
+    /* ============ SLIDE 1 · PORTADA ============ */
+    .hero-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:1.5rem;}
+    .hero-grid .bento-card{padding:2.75rem;}
+    .hero-main{display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+    .badge{
+      display:inline-flex;align-items:center;gap:.5rem;
+      background:var(--accent-blue-soft);color:var(--accent-blue);
+      font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;
+      letter-spacing:.04em;text-transform:uppercase;
+      padding:.45rem .9rem;border-radius:999px;width:fit-content;
+      margin-bottom:1.75rem;border:1px solid rgba(37,99,235,.15);
+    }
+    .badge-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-blue);animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(1.25);}}
+    .hero-title{font-size:clamp(2.15rem,3.4vw,3.1rem);font-weight:800;line-height:1.12;letter-spacing:-.03em;color:var(--text-primary);margin-bottom:1.25rem;}
+    .hero-title span{color:var(--accent-blue);}
+    .hero-subtitle{font-size:1.05rem;line-height:1.65;color:var(--text-secondary);max-width:92%;}
+    .hero-visual{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#FFFFFF 0%,#F1F5F9 100%);position:relative;overflow:hidden;}
+    .visual-header{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--text-muted);}
+    .network-svg{width:100%;height:220px;margin:1rem 0;}
+    .node-pulse{animation:nodeFloat 4s ease-in-out infinite;}
+    @keyframes nodeFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+    .visual-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;padding-top:1rem;border-top:1px solid var(--border-subtle);}
+    .mini-stat-label{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
+    .mini-stat-val{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-top:.2rem;}
+    .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+    .meta-card{padding:1.4rem 1.75rem;display:flex;align-items:center;gap:1rem;}
+    .meta-icon{
+      width:42px;height:42px;border-radius:12px;background:var(--bg-canvas);
+      border:1px solid var(--border-subtle);
+      display:flex;align-items:center;justify-content:center;
+      color:var(--accent-blue);flex-shrink:0;
+    }
+    .meta-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:.2rem;}
+    .meta-value{font-family:'Plus Jakarta Sans',sans-serif;font-size:.98rem;font-weight:700;color:var(--text-primary);}
+
+    /* ============ SLIDE 2 · CONTEXTO ============ */
+    .bento-grid-slide2{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto;gap:1.5rem;}
+    .card-objective{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;}
+    .card-header-flex{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;}
+    .card-icon-box{width:38px;height:38px;border-radius:10px;background:var(--accent-blue-soft);color:var(--accent-blue);display:flex;align-items:center;justify-content:center;}
+    .card-h3{font-size:1.15rem;font-weight:700;color:var(--text-primary);}
+    .objective-text{font-size:1.02rem;line-height:1.7;color:var(--text-secondary);margin-bottom:1.5rem;}
+    .pillars-list{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:auto;padding-top:1.5rem;border-top:1px solid var(--border-subtle);}
+    .pillar-item{background:var(--bg-canvas);padding:1rem;border-radius:var(--radius-md);border:1px solid var(--border-subtle);}
+    .pillar-title{font-size:.85rem;font-weight:700;color:var(--text-primary);margin-bottom:.25rem;}
+    .pillar-desc{font-size:.78rem;color:var(--text-muted);line-height:1.4;}
+    .card-municipality{display:flex;flex-direction:column;justify-content:space-between;}
+    .municipality-desc{font-size:.95rem;line-height:1.6;color:var(--text-secondary);}
+    .card-idh{background:linear-gradient(135deg,#FFFFFF 0%,#ECFDF5 100%);border-color:#A7F3D0;display:flex;align-items:center;gap:1.5rem;}
+    .idh-badge-box{
+      background:#10B981;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;
+      font-weight:800;font-size:1.5rem;width:70px;height:70px;border-radius:16px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      box-shadow:0 4px 12px rgba(16,185,129,.25);flex-shrink:0;
+    }
+    .idh-badge-box span{font-size:.65rem;font-weight:600;letter-spacing:.05em;opacity:.9;}
+    .idh-content h4{font-size:1rem;font-weight:700;color:#065F46;margin-bottom:.25rem;}
+    .idh-content p{font-size:.88rem;color:#047857;line-height:1.5;}
+
+    /* ============ SLIDE 3 · METODOLOGÍA ============ */
+    .bento-grid-slide3{display:grid;grid-template-columns:340px 1fr;gap:1.5rem;}
+    .sources-column{display:flex;flex-direction:column;gap:1.25rem;}
+    .kpi-card{background:linear-gradient(155deg,#2563EB 0%,#1D4ED8 100%);color:#fff;border:none;}
+    .kpi-card .kpi-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin-bottom:.4rem;}
+    .kpi-number{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.75rem;font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-bottom:.6rem;}
+    .kpi-desc{font-size:.86rem;line-height:1.5;opacity:.92;}
+    .source-box{display:flex;flex-direction:column;gap:.65rem;flex:1;justify-content:center;}
+    .source-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;padding:.25rem .65rem;border-radius:6px;width:fit-content;}
+    .badge-inegi{background:var(--accent-blue-soft);color:var(--accent-blue);}
+    .badge-denue{background:#EEF2FF;color:var(--accent-indigo);}
+    .source-title{font-size:1.05rem;font-weight:700;color:var(--text-primary);}
+    .source-detail{font-size:.84rem;color:var(--text-secondary);line-height:1.5;}
+    .pipeline-card{display:flex;flex-direction:column;justify-content:space-between;}
+    .pipeline-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+    .pipeline-title{font-size:1.15rem;font-weight:700;color:var(--text-primary);}
+    .pipeline-hint{font-size:.75rem;color:var(--text-muted);}
+    .steps-list{display:flex;flex-direction:column;gap:.75rem;}
+    .step-item{
+      display:grid;grid-template-columns:40px 1fr;gap:1rem;align-items:start;
+      padding:.95rem 1.1rem;border-radius:var(--radius-md);
+      background:var(--bg-canvas);border:1px solid var(--border-subtle);
+      cursor:pointer;transition:all .2s ease;
+    }
+    .step-item:hover{border-color:#CBD5E1;background:#F1F5F9;}
+    .step-item.active{background:var(--accent-blue-soft);border-color:var(--accent-blue);box-shadow:0 4px 12px rgba(37,99,235,.08);}
+    .step-num{
+      width:34px;height:34px;border-radius:10px;background:var(--bg-card);
+      border:1px solid var(--border-subtle);
+      font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;
+      color:var(--text-secondary);display:flex;align-items:center;justify-content:center;
+      transition:all .2s ease;
+    }
+    .step-item.active .step-num{background:var(--accent-blue);color:#fff;border-color:var(--accent-blue);}
+    .step-content h4{font-size:.96rem;font-weight:700;color:var(--text-primary);margin-bottom:.25rem;}
+    .step-content p{font-size:.84rem;color:var(--text-secondary);line-height:1.48;}
+
+    /* ============ SLIDE 4 · CLÚSTERES ============ */
+    #d4 .header-actions{display:flex;align-items:center;gap:.75rem;}
+    .map-btn{
+      display:inline-flex;align-items:center;gap:.5rem;
+      background:var(--accent-blue);color:#fff;
+      font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:700;
+      padding:.55rem 1.1rem;border-radius:999px;border:none;cursor:pointer;
+      transition:all .2s ease;box-shadow:0 4px 12px rgba(37,99,235,.2);
+    }
+    .map-btn:hover{background:#1d4ed8;transform:translateY(-1px);}
+    .filters-bar{display:flex;gap:.5rem;padding:0 .5rem;flex-wrap:wrap;}
+    .filter-chip{
+      background:var(--bg-card);border:1px solid var(--border-subtle);
+      color:var(--text-secondary);font-family:'Inter',sans-serif;
+      font-size:.8rem;font-weight:600;padding:.4rem .9rem;border-radius:999px;
+      cursor:pointer;transition:all .2s ease;
+    }
+    .filter-chip:hover{border-color:#CBD5E1;color:var(--text-primary);}
+    .filter-chip.active{background:var(--text-primary);color:#fff;border-color:var(--text-primary);}
+    .clusters-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
+    .clusters-grid .bento-card{
+      padding:1.5rem;display:flex;flex-direction:column;
+      justify-content:space-between;position:relative;overflow:hidden;
+    }
+    .clusters-grid .bento-card.dimmed{opacity:.35;transform:scale(.98);}
+    .cluster-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;}
+    .cluster-code{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;padding:.25rem .6rem;border-radius:6px;}
+    .c1 .cluster-code{background:#FEE2E2;color:#DC2626;}
+    .c2 .cluster-code{background:#FEF3C7;color:#D97706;}
+    .c3 .cluster-code{background:#D1FAE5;color:#059669;}
+    .c4 .cluster-code{background:#E0E7FF;color:#4F46E5;}
+    .c5 .cluster-code{background:#EEF2FF;color:#4338CA;}
+    .c6 .cluster-code{background:#F1F5F9;color:#475569;}
+    .cluster-tag{font-size:.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
+    .cluster-title{font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:.5rem;line-height:1.35;}
+    .cluster-desc{font-size:.84rem;color:var(--text-secondary);line-height:1.5;}
+    /* Modal mapa */
+    .map-modal{
+      display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;
+      background:rgba(15,23,42,.75);backdrop-filter:blur(6px);
+      z-index:1000;align-items:center;justify-content:center;padding:2.5rem;
+      animation:fadeIn .2s ease forwards;
+    }
+    .map-modal.open{display:flex;}
+    .modal-content{
+      background:var(--bg-card);width:100%;max-width:1150px;height:85vh;
+      border-radius:var(--radius-lg);border:1px solid var(--border-subtle);
+      display:flex;flex-direction:column;overflow:hidden;
+      box-shadow:0 25px 50px -12px rgba(15,23,42,.25);
+    }
+    .modal-header{padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-subtle);background:var(--bg-canvas);}
+    .modal-title{font-size:1rem;font-weight:700;color:var(--text-primary);}
+    .modal-actions{display:flex;align-items:center;gap:.75rem;}
+    .modal-link-external{font-size:.8rem;font-weight:600;color:var(--accent-blue);text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;}
+    .modal-link-external:hover{text-decoration:underline;}
+    .modal-close{background:none;border:1px solid var(--border-subtle);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);font-size:1.1rem;}
+    .modal-close:hover{background:var(--border-subtle);color:var(--text-primary);}
+    .modal-iframe-wrap{flex:1;width:100%;background:#fff;}
+    .modal-iframe-wrap iframe{width:100%;height:100%;border:none;}
+
+    /* ============ SLIDE 5 · DEPURACIÓN ============ */
+    .bento-grid-depuracion{display:grid;grid-template-columns:380px 1fr;gap:1.5rem;}
+    .left-column{display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;}
+    .section-heading{font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:.5rem;}
+    .section-intro{font-size:.86rem;color:var(--text-secondary);line-height:1.55;margin-bottom:1.15rem;}
+    .criteria-list{display:flex;flex-direction:column;gap:.75rem;}
+    .criteria-item{padding:.9rem 1rem;border-radius:var(--radius-md);background:var(--bg-canvas);border:1px solid var(--border-subtle);border-left-width:4px;}
+    .criteria-item.redundant{border-left-color:var(--accent-rose);}
+    .criteria-item.potential{border-left-color:var(--accent-amber);}
+    .criteria-item.non-redundant{border-left-color:var(--accent-emerald);}
+    .criteria-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;font-weight:700;color:var(--text-primary);margin-bottom:.2rem;display:flex;align-items:center;justify-content:space-between;}
+    .criteria-badge{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.15rem .45rem;border-radius:4px;font-weight:600;}
+    .redundant .criteria-badge{background:#FEE2E2;color:var(--accent-rose);}
+    .potential .criteria-badge{background:#FEF3C7;color:var(--accent-amber);}
+    .non-redundant .criteria-badge{background:#D1FAE5;color:#059669;}
+    .criteria-desc{font-size:.81rem;color:var(--text-secondary);line-height:1.45;}
+    .premise-callout{background:linear-gradient(135deg,#EFF6FF 0%,#E0E7FF 100%);border:1px solid #BFDBFE;border-radius:var(--radius-md);padding:1rem 1.15rem;display:flex;align-items:flex-start;gap:.75rem;}
+    .premise-icon{color:var(--accent-blue);flex-shrink:0;margin-top:2px;}
+    .premise-text{font-size:.82rem;font-weight:600;color:#1E3A8A;line-height:1.45;}
+    .right-column{display:flex;flex-direction:column;justify-content:space-between;}
+    .table-header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+    .concept-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;}
+    .concept-card{background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:1rem 1.15rem;display:flex;flex-direction:column;gap:.55rem;transition:all .2s ease;}
+    .concept-card:hover{background:#fff;border-color:#CBD5E1;box-shadow:0 6px 16px -4px rgba(15,23,42,.05);transform:translateY(-1px);}
+    .concept-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:700;color:var(--accent-blue);display:flex;align-items:center;gap:.45rem;}
+    .concept-dot{width:6px;height:6px;border-radius:50%;background:var(--accent-blue);}
+    .var-pills{display:flex;flex-wrap:wrap;gap:.38rem;}
+    .var-pill{background:#fff;border:1px solid var(--border-subtle);color:var(--text-primary);font-size:.74rem;font-weight:500;padding:.26rem .55rem;border-radius:6px;line-height:1.3;}
+
+    /* ============ SLIDE 6 · PCA / K-MEANS ============ */
+    .bento-main-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:1.5rem;}
+    .bento-main-grid .bento-card{display:flex;flex-direction:column;justify-content:space-between;}
+    .section-pill{display:inline-flex;align-items:center;gap:.45rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:.35rem .75rem;border-radius:8px;width:fit-content;margin-bottom:1rem;}
+    .pill-indigo{background:var(--accent-indigo-soft);color:var(--accent-indigo);}
+    .pill-blue{background:var(--accent-blue-soft);color:var(--accent-blue);}
+    .card-heading{font-size:1.4rem;font-weight:800;color:var(--text-primary);margin-bottom:1.1rem;line-height:1.25;}
+    .pca-kpis{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:1.25rem;}
+    .pca-kpis .kpi-box{background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:1.05rem;}
+    .pca-kpis .kpi-label{font-size:.82rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;margin-bottom:.25rem;}
+    .pca-kpis .kpi-val{font-family:'JetBrains Mono',monospace;font-size:1.45rem;font-weight:700;color:var(--text-primary);}
+    .pca-kpis .kpi-sub{font-size:.85rem;color:var(--text-secondary);margin-top:.2rem;}
+    .variance-box{background:var(--accent-indigo-soft);border:1px solid rgba(79,70,229,.18);border-radius:var(--radius-md);padding:1.2rem;margin-bottom:1.25rem;}
+    .var-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem;}
+    .var-title{font-size:.98rem;font-weight:700;color:#312E81;}
+    .var-total{font-family:'JetBrains Mono',monospace;font-size:1.35rem;font-weight:800;color:var(--accent-indigo);}
+    .var-bar-track{height:12px;background:#E0E7FF;border-radius:999px;overflow:hidden;display:flex;margin-bottom:.65rem;}
+    .var-cp1{width:52.75%;background:var(--accent-indigo);}
+    .var-cp2{width:23.52%;background:#818CF8;}
+    .var-cp3{width:9.26%;background:#C7D2FE;}
+    .var-legend{display:flex;justify-content:space-between;font-size:.88rem;color:#3730A3;font-weight:500;}
+    .pca-summary{font-size:1.02rem;color:var(--text-secondary);line-height:1.55;}
+    .model-body{font-size:1.04rem;color:var(--text-secondary);line-height:1.55;margin-bottom:1.25rem;}
+    .metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-bottom:1.25rem;}
+    .metric-mini{background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:.95rem .75rem;text-align:center;}
+    .metric-mini-label{font-size:.8rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;margin-bottom:.25rem;}
+    .metric-mini-val{font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;color:var(--text-primary);}
+    .dist-box{background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:1rem 1.15rem;margin-bottom:1.15rem;}
+    .dist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;}
+    .dist-title{font-size:.95rem;font-weight:700;color:var(--text-primary);}
+    .dist-total{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:600;color:var(--accent-blue);}
+    .chips-wrap{display:grid;grid-template-columns:repeat(6,1fr);gap:.45rem;}
+    .ageb-chip{background:#fff;border:1px solid var(--border-subtle);border-radius:8px;padding:.35rem .25rem;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:700;color:var(--text-primary);}
+    .ageb-chip span{display:block;font-size:.68rem;font-weight:500;color:var(--text-muted);}
+    .goal-callout{background:var(--accent-emerald-soft);border:1px solid #A7F3D0;border-radius:var(--radius-md);padding:1rem 1.15rem;font-size:.98rem;color:#065F46;line-height:1.5;}
+
+    /* ============ SLIDE 7 · BIPLOT ============ */
+    #d7 .header-controls{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;}
+    .ctrl-btn{background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-secondary);font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;padding:.45rem .9rem;border-radius:999px;cursor:pointer;transition:all .2s ease;}
+    .ctrl-btn:hover{border-color:#CBD5E1;color:var(--text-primary);}
+    .ctrl-btn.active{background:var(--text-primary);color:#fff;border-color:var(--text-primary);}
+    .biplot-layout{display:grid;grid-template-columns:1fr 310px;gap:1.25rem;}
+    .chart-wrapper{position:relative;width:100%;height:620px;overflow:hidden;border-radius:var(--radius-md);background:#fff;}
+    svg#biplotSvg{width:100%;height:100%;display:block;user-select:none;}
+    .ageb-point{fill:var(--accent-blue);fill-opacity:.78;stroke:#fff;stroke-width:1.5;cursor:pointer;transition:r .18s, fill .18s, fill-opacity .18s;}
+    .ageb-point:hover,.ageb-point.highlighted{fill:#1D4ED8;fill-opacity:1;stroke:#93C5FD;stroke-width:3;}
+    .ageb-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;fill:#475569;pointer-events:none;transition:opacity .2s;}
+    .vector-group{cursor:pointer;}
+    .vector-line{stroke:#E11D48;stroke-width:1.8;stroke-opacity:.72;transition:stroke-width .18s, stroke-opacity .18s;}
+    .vector-group:hover .vector-line,.vector-group.highlighted .vector-line{stroke:#BE123C;stroke-width:3.2;stroke-opacity:1;}
+    .vector-hitarea{stroke:transparent;stroke-width:14;fill:none;}
+    .vector-tip{fill:#E11D48;}
+    .vector-text{font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;fill:#881337;pointer-events:none;transition:opacity .2s;}
+    .dimmed{opacity:.14 !important;}
+    .biplot-tooltip{
+      position:fixed;pointer-events:none;background:rgba(15,23,42,.96);color:#F8FAFC;
+      padding:.85rem 1.05rem;border-radius:12px;
+      box-shadow:0 14px 30px -5px rgba(15,23,42,.35);
+      border:1px solid rgba(255,255,255,.12);z-index:999;max-width:320px;
+      opacity:0;transform:translateY(6px);transition:opacity .15s, transform .15s;
+    }
+    .biplot-tooltip.visible{opacity:1;transform:translateY(0);}
+    .tt-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;text-transform:uppercase;padding:.18rem .5rem;border-radius:5px;margin-bottom:.4rem;}
+    .tt-badge.ageb{background:rgba(37,99,235,.28);color:#93C5FD;}
+    .tt-badge.vector{background:rgba(225,29,72,.28);color:#FDA4AF;}
+    .tt-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:.98rem;font-weight:700;line-height:1.35;margin-bottom:.55rem;color:#fff;}
+    .tt-coords{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;background:rgba(255,255,255,.06);padding:.5rem .65rem;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+    .tt-coords.two-cols{grid-template-columns:repeat(2,1fr);}
+    .tt-coord-item span{display:block;font-size:.65rem;color:#94A3B8;margin-bottom:.1rem;}
+    .side-panel{display:flex;flex-direction:column;justify-content:space-between;gap:1rem;}
+    .panel-title{font-size:1.1rem;font-weight:800;color:var(--text-primary);margin-bottom:.6rem;}
+    .legend-item{display:flex;align-items:center;gap:.75rem;padding:.75rem .9rem;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);margin-bottom:.6rem;}
+    .legend-dot{width:12px;height:12px;border-radius:50%;background:var(--accent-blue);flex-shrink:0;}
+    .legend-arrow{width:18px;height:3px;background:#E11D48;position:relative;flex-shrink:0;}
+    .legend-arrow::after{content:'';position:absolute;right:-1px;top:-3px;border-left:6px solid #E11D48;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;}
+    .legend-text strong{display:block;font-size:.9rem;color:var(--text-primary);}
+    .legend-text span{font-size:.78rem;color:var(--text-secondary);}
+    .search-box{width:100%;padding:.65rem .9rem;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-canvas);font-family:'Inter',sans-serif;font-size:.88rem;color:var(--text-primary);outline:none;margin-bottom:.65rem;}
+    .search-box:focus{border-color:var(--accent-blue);background:#fff;}
+    .inspector-card{background:var(--accent-blue-soft);border:1px solid rgba(37,99,235,.18);border-radius:var(--radius-md);padding:1rem;min-height:145px;display:flex;flex-direction:column;justify-content:center;}
+    .inspector-hint{font-size:.84rem;color:var(--text-secondary);text-align:center;line-height:1.45;}
+    .var-explain{background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:.9rem;font-size:.82rem;color:var(--text-secondary);line-height:1.45;}
+
+    /* ============ SLIDE 8 · CLUSTERING MODELS ============ */
+    #d8 .header-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
+    .tab-btn{background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-secondary);font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;font-weight:700;padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;transition:all .2s ease;}
+    .tab-btn:hover{border-color:#CBD5E1;color:var(--text-primary);}
+    .tab-btn.active{background:var(--text-primary);color:#fff;border-color:var(--text-primary);box-shadow:0 4px 12px rgba(15,23,42,.14);}
+    #d8 .bento-card:hover{transform:none;box-shadow:var(--shadow-bento);}
+    .view-panel{display:none;animation:fadeIn .25s ease forwards;}
+    .view-panel.active{display:block;}
+    .section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:.75rem;}
+    .section-title{font-size:1.25rem;font-weight:800;color:var(--text-primary);}
+    .legend-pill{display:inline-flex;align-items:center;gap:.45rem;background:var(--accent-blue-soft);color:var(--accent-blue);border:1px solid rgba(37,99,235,.2);font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;padding:.35rem .8rem;border-radius:999px;}
+    .table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border-subtle);border-radius:var(--radius-md);}
+    table{width:100%;border-collapse:collapse;text-align:center;font-size:.95rem;}
+    thead{background:var(--bg-canvas);border-bottom:1px solid var(--border-subtle);}
+    th{font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);padding:.9rem .75rem;white-space:nowrap;}
+    th.left-col,td.left-col{text-align:left;padding-left:1.2rem;}
+    td{padding:.88rem .75rem;border-bottom:1px solid var(--border-subtle);font-family:'JetBrains Mono',monospace;font-size:.92rem;color:var(--text-secondary);}
+    tbody tr:last-child td{border-bottom:none;}
+    tbody tr:hover{background:#F8FAFC;}
+    tr.selected-model{background:var(--accent-blue-soft) !important;}
+    tr.selected-model td{color:var(--text-primary);font-weight:700;border-top:1.5px solid #BFDBFE;border-bottom:1.5px solid #BFDBFE;}
+    .model-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:var(--text-primary);display:inline-flex;align-items:center;gap:.5rem;}
+    .tag-selected{background:var(--accent-blue);color:#fff;font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.15rem .45rem;border-radius:5px;text-transform:uppercase;}
+    .zero-val{color:#CBD5E1;}
+    .group-badge{display:inline-block;min-width:30px;padding:.2rem .45rem;border-radius:6px;background:#fff;border:1px solid var(--border-subtle);font-weight:600;color:var(--text-primary);}
+    tr.selected-model .group-badge{background:var(--accent-blue);color:#fff;border-color:var(--accent-blue);}
+    .gmm-layout{display:grid;grid-template-columns:1.35fr 1fr;gap:1.5rem;}
+    .best-configs-col{display:flex;flex-direction:column;gap:.9rem;}
+    .best-card{background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:1.1rem 1.25rem;}
+    .best-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem;}
+    .best-criterion{font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;color:var(--text-primary);}
+    .best-model-pill{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;background:var(--accent-emerald-soft);color:#059669;padding:.22rem .6rem;border-radius:6px;border:1px solid #A7F3D0;}
+    .best-metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.84rem;}
+    .bm-item{background:#fff;border:1px solid var(--border-subtle);border-radius:8px;padding:.45rem .55rem;}
+    .bm-item span{display:block;font-size:.68rem;color:var(--text-muted);margin-bottom:.1rem;}
+    .bm-item.highlight strong{color:#059669;}
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width:1080px){
+      .biplot-layout{grid-template-columns:1fr;}
+      .chart-wrapper{height:500px;}
+      .gmm-layout{grid-template-columns:1fr;}
+    }
+    @media (max-width:1024px){
+      .clusters-grid{grid-template-columns:repeat(2,1fr);}
+      .bento-grid-depuracion{grid-template-columns:1fr;}
+      .concept-grid{grid-template-columns:1fr;}
+      .bento-main-grid{grid-template-columns:1fr;}
+    }
+    @media (max-width:960px){
+      body{padding:1.25rem 1.25rem var(--nav-space);}
+      .slide.active{min-height:calc(100vh - 1.25rem - var(--nav-space));}
+      .slide-title{font-size:1.5rem;}
+      .hero-grid,.meta-grid{grid-template-columns:1fr;}
+      .bento-grid-slide2{grid-template-columns:1fr;}
+      .card-objective{grid-row:span 1;}
+      .bento-grid-slide3{grid-template-columns:1fr;}
+      .nav-dot{min-width:26px;height:28px;font-size:.66rem;padding:0 .35rem;}
+    }
+    @media (max-width:768px){
+      .clusters-grid{grid-template-columns:1fr;}
+    }
+
+    /* ============ PRINT ============ */
+    @media print{
+      body{padding:0;background:#fff;}
+      .slide{display:block !important;page-break-after:always;padding:1.5rem;}
+      .slide-nav,.map-modal,.biplot-tooltip{display:none !important;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= NAV ================= -->
+  <nav class="slide-nav" aria-label="Navegación de diapositivas">
+    <button class="nav-btn" id="navPrev" type="button" aria-label="Anterior">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="nav-dots" id="navDots"></div>
+    <button class="nav-btn" id="navNext" type="button" aria-label="Siguiente">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+  </nav>
+
+  <!-- ================= DIAPOSITIVA 1 · PORTADA ================= -->
+  <section class="slide active" id="d1" data-title="Portada">
+    <main class="slide-container">
+      <section class="hero-grid">
+        <div class="bento-card hero-main">
+          <div>
+            <div class="badge"><span class="badge-dot"></span>Consultoría Estadística</div>
+            <h1 class="hero-title">Análisis territorial y socioeconómico de <span>Metepec</span></h1>
+            <p class="hero-subtitle">Integración de AGEBs, variables sociodemográficas y actividad comercial para la identificación de regiones económicas y la toma de decisiones estratégicas.</p>
+          </div>
+        </div>
+        <div class="bento-card hero-visual">
+          <div class="visual-header font-mono">
+            <span>MODELO GEOESTADÍSTICO</span><span>ZMVT · MÉX</span>
+          </div>
+          <svg class="network-svg" viewBox="0 0 360 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="gridDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#CBD5E1"/></pattern></defs>
+            <rect width="360" height="210" rx="12" fill="url(#gridDots)" opacity="0.55"/>
+            <polygon points="65,55 150,35 185,95 110,130 50,105" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" opacity="0.75"/>
+            <polygon points="150,35 255,45 280,115 185,95" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5" opacity="0.75"/>
+            <polygon points="110,130 185,95 245,155 155,180" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5" opacity="0.75"/>
+            <line x1="115" y1="82" x2="215" y2="75" stroke="#1E293B" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <line x1="215" y1="75" x2="180" y2="142" stroke="#1E293B" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <line x1="115" y1="82" x2="180" y2="142" stroke="#1E293B" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <g class="node-pulse"><circle cx="115" cy="82" r="14" fill="#2563EB" fill-opacity="0.15"/><circle cx="115" cy="82" r="6" fill="#2563EB"/></g>
+            <circle cx="215" cy="75" r="12" fill="#4F46E5" fill-opacity="0.15"/><circle cx="215" cy="75" r="5.5" fill="#4F46E5"/>
+            <circle cx="180" cy="142" r="13" fill="#10B981" fill-opacity="0.18"/><circle cx="180" cy="142" r="5.5" fill="#10B981"/>
+          </svg>
+          <div class="visual-metrics">
+            <div><div class="mini-stat-label">Unidad</div><div class="mini-stat-val">AGEBs</div></div>
+            <div><div class="mini-stat-label">Fuentes</div><div class="mini-stat-val">INEGI · DENUE</div></div>
+            <div><div class="mini-stat-label">Enfoque</div><div class="mini-stat-val">Estratégico</div></div>
+          </div>
+        </div>
+      </section>
+      <section class="meta-grid">
+        <div class="bento-card meta-card">
+          <div class="meta-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg></div>
+          <div><div class="meta-label">Docente</div><div class="meta-value">Dra. Diana Barraza Barraza</div></div>
+        </div>
+        <div class="bento-card meta-card">
+          <div class="meta-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div><div class="meta-label">Elaborado por</div><div class="meta-value">Jesús Emmanuel Vázquez Macías</div></div>
+        </div>
+        <div class="bento-card meta-card">
+          <div class="meta-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg></div>
+          <div><div class="meta-label">Dirigido a</div><div class="meta-value">H. Ayuntamiento de Metepec</div></div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 2 · CONTEXTO ================= -->
+  <section class="slide" id="d2" data-title="Contexto y Alcance">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Contexto institucional &amp; alcance</div>
+          <h2 class="slide-title">Fundamentos del Proyecto Territorial</h2>
+        </div>
+        <div class="slide-counter font-mono">02 / 08</div>
+      </header>
+      <section class="bento-grid-slide2">
+        <div class="bento-card card-objective">
+          <div>
+            <div class="card-header-flex">
+              <div class="card-icon-box"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div>
+              <h3 class="card-h3">Objetivo Estratégico</h3>
+            </div>
+            <p class="objective-text">Desarrollado para la <strong>Dirección de Desarrollo Económico del H. Ayuntamiento de Metepec</strong>, el proyecto genera inteligencia geoespacial para optimizar la planeación territorial y la toma de decisiones económicas municipales.</p>
+          </div>
+          <div class="pillars-list">
+            <div class="pillar-item"><div class="pillar-title">Cruce AGEB</div><div class="pillar-desc">Análisis demográfico por Área Geoestadística Básica.</div></div>
+            <div class="pillar-item"><div class="pillar-title">Dinámica Comercial</div><div class="pillar-desc">Mapeo de concentración y tipología de establecimientos.</div></div>
+          </div>
+        </div>
+        <div class="bento-card card-municipality">
+          <div class="card-header-flex" style="margin-bottom:.75rem">
+            <div class="card-icon-box"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+            <h3 class="card-h3">Entorno Municipal</h3>
+          </div>
+          <p class="municipality-desc">Integra la <strong>Zona Metropolitana del Valle de Toluca</strong>, destacando por su alto dinamismo urbano, comercial y de servicios, además de su ubicación e infraestructura clave para la región.</p>
+        </div>
+        <div class="bento-card card-idh">
+          <div class="idh-badge-box">TOP<span>20</span></div>
+          <div class="idh-content">
+            <h4>Alto Índice de Desarrollo Humano (IDH)</h4>
+            <p>Metepec se sitúa entre los 20 municipios y alcaldías con mayor IDH de México, según estimaciones del PNUD.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 3 · METODOLOGÍA ================= -->
+  <section class="slide" id="d3" data-title="Fuentes y Metodología">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Rigor Estadístico &amp; Arquitectura de Datos</div>
+          <h2 class="slide-title">Fuentes de Información y Metodología</h2>
+        </div>
+        <div class="slide-counter font-mono">03 / 08</div>
+      </header>
+      <section class="bento-grid-slide3">
+        <div class="sources-column">
+          <div class="bento-card kpi-card">
+            <div class="kpi-label">Dimensión Inicial</div>
+            <div class="kpi-number">+220</div>
+            <p class="kpi-desc">Variables sociodemográficas integradas para caracterizar los AGEBs de Metepec y vincularlos con su actividad económica.</p>
+          </div>
+          <div class="bento-card source-box">
+            <span class="source-badge badge-inegi">INEGI · 2020</span>
+            <div class="source-title">Censo de Población y Vivienda</div>
+            <p class="source-detail">Indicadores demográficos, educativos, migratorios, de equipamiento y vivienda desagregados por AGEB.</p>
+          </div>
+          <div class="bento-card source-box">
+            <span class="source-badge badge-denue">DENUE · 2026</span>
+            <div class="source-title">Directorio Estadístico (DENUE)</div>
+            <p class="source-detail">Georreferenciación de establecimientos comerciales y unidades económicas activas en el municipio.</p>
+          </div>
+        </div>
+        <div class="bento-card pipeline-card">
+          <div class="pipeline-header">
+            <h3 class="pipeline-title">Flujo Metodológico en 5 Etapas</h3>
+            <span class="pipeline-hint font-mono">Clic para resaltar etapa</span>
+          </div>
+          <div class="steps-list" id="stepsList">
+            <div class="step-item active" onclick="selectStep(this)">
+              <div class="step-num">01</div>
+              <div class="step-content"><h4>Integración de datos</h4><p>Organización temática de indicadores: población, edad, educación, migración, discapacidad, actividad económica, vivienda y TIC.</p></div>
+            </div>
+            <div class="step-item" onclick="selectStep(this)">
+              <div class="step-num">02</div>
+              <div class="step-content"><h4>Reducción de variables</h4><p>Detección de redundancia mediante correlaciones de <strong>Spearman</strong> con ajuste de significancia <strong>Benjamini-Hochberg (FDR)</strong>.</p></div>
+            </div>
+            <div class="step-item" onclick="selectStep(this)">
+              <div class="step-num">03</div>
+              <div class="step-content"><h4>Selección de indicadores</h4><p>Evaluación estadística y conceptual bajo definiciones oficiales del INEGI para conservar variables representativas.</p></div>
+            </div>
+            <div class="step-item" onclick="selectStep(this)">
+              <div class="step-num">04</div>
+              <div class="step-content"><h4>Análisis de Componentes Principales (ACP)</h4><p>Extracción de las dimensiones latentes que explican la estructura sociodemográfica de los AGEBs de Metepec.</p></div>
+            </div>
+            <div class="step-item" onclick="selectStep(this)">
+              <div class="step-num">05</div>
+              <div class="step-content"><h4>Análisis territorial y económico</h4><p>Cruce con unidades económicas del DENUE para delimitar regiones económicas y detectar oportunidades estratégicas.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 4 · CLÚSTERES ================= -->
+  <section class="slide" id="d4" data-title="Clústeres">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Tipología AGEB &amp; Estratificación</div>
+          <h2 class="slide-title">Clasificación de Zonas Residenciales</h2>
+        </div>
+        <div class="header-actions">
+          <button class="map-btn" onclick="openMapModal()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            Explorar Mapa Territorial ↗
+          </button>
+          <div class="slide-counter font-mono">04 / 08</div>
+        </div>
+      </header>
+      <div class="filters-bar">
+        <button class="filter-chip active" onclick="filterClusters('all', this)">Todos (6)</button>
+        <button class="filter-chip" onclick="filterClusters('alto', this)">Alto Desarrollo (C3, C4)</button>
+        <button class="filter-chip" onclick="filterClusters('medio', this)">Consolidación Media (C2, C5, C6)</button>
+        <button class="filter-chip" onclick="filterClusters('prioritario', this)">Atención Prioritaria (C1)</button>
+      </div>
+      <section class="clusters-grid" id="clustersGrid">
+        <div class="bento-card c1" data-category="prioritario"><div><div class="cluster-top"><span class="cluster-code">C1</span><span class="cluster-tag">Rezago en equipamiento</span></div><h3 class="cluster-title">Menor bienestar y equipamiento</h3><p class="cluster-desc">AGEB con menor escolaridad (10.14 años) y limitado acceso a tecnología, electrodomésticos y automóvil. Predomina la población local y destaca la presencia de niños de 3 a 5 años.</p></div></div>
+        <div class="bento-card c2" data-category="medio"><div><div class="cluster-top"><span class="cluster-code">C2</span><span class="cluster-tag">Perfil residencial maduro</span></div><h3 class="cluster-title">Población madura y hogares consolidados</h3><p class="cluster-desc">Zonas con mayor presencia de adultos mayores (22.5%) y hogares con jefatura femenina (38.8%). Buena cobertura de electrodomésticos y servicios básicos.</p></div></div>
+        <div class="bento-card c3" data-category="alto"><div><div class="cluster-top"><span class="cluster-code">C3</span><span class="cluster-tag">Alto nivel socioeconómico</span></div><h3 class="cluster-title">Alto desarrollo socioeconómico</h3><p class="cluster-desc">AGEB con mayor escolaridad (14.37 años) y elevado equipamiento tecnológico y vehicular. Representa el perfil de mayor bienestar material del municipio.</p></div></div>
+        <div class="bento-card c4" data-category="alto"><div><div class="cluster-top"><span class="cluster-code">C4</span><span class="cluster-tag">Perfil residencial atractivo</span></div><h3 class="cluster-title">Alto desarrollo y atracción migratoria</h3><p class="cluster-desc">Zonas con elevada escolaridad y equipamiento tecnológico, caracterizadas por una importante presencia de población nacida fuera del Estado de México (43.6%).</p></div></div>
+        <div class="bento-card c5" data-category="medio"><div><div class="cluster-top"><span class="cluster-code">C5</span><span class="cluster-tag">Consolidación habitacional</span></div><h3 class="cluster-title">Consolidación urbana intermedia-alta</h3><p class="cluster-desc">AGEB con escolaridad media (12.11 años) y buen equipamiento habitacional. Presentan condiciones relativamente estables de bienestar y composición demográfica equilibrada.</p></div></div>
+        <div class="bento-card c6" data-category="medio"><div><div class="cluster-top"><span class="cluster-code">C6</span><span class="cluster-tag">Perfil socioeconómico mixto</span></div><h3 class="cluster-title">Desarrollo socioeconómico intermedio</h3><p class="cluster-desc">Zonas con escolaridad de 12.48 años y equipamiento tecnológico y vehicular moderado. Destacan por participación equilibrada entre hombres y mujeres en la PEA.</p></div></div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 5 · DEPURACIÓN ================= -->
+  <section class="slide" id="d5" data-title="Depuración de Variables">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Filtrado Estadístico &amp; Marco INEGI</div>
+          <h2 class="slide-title">Depuración y Selección Conceptual de Variables</h2>
+        </div>
+        <div class="slide-counter font-mono">05 / 08</div>
+      </header>
+      <section class="bento-grid-depuracion">
+        <div class="bento-card left-column">
+          <div>
+            <h3 class="section-heading">Depuración conceptual</h3>
+            <p class="section-intro">A partir de las correlaciones fuertes y significativas, se evaluó la redundancia de los indicadores considerando su significado y definición en <strong>INEGI</strong>.</p>
+            <div class="criteria-list">
+              <div class="criteria-item redundant"><div class="criteria-title"><span>Redundantes</span><span class="criteria-badge">FILTRAR</span></div><p class="criteria-desc">Miden el mismo fenómeno o derivan de una misma variable. Se conservará el indicador más representativo.</p></div>
+              <div class="criteria-item potential"><div class="criteria-title"><span>Potencialmente redundantes</span><span class="criteria-badge">EVALUAR</span></div><p class="criteria-desc">Se revisarán según su definición y relación conceptual.</p></div>
+              <div class="criteria-item non-redundant"><div class="criteria-title"><span>No redundantes</span><span class="criteria-badge">CONSERVAR</span></div><p class="criteria-desc">Representan dimensiones distintas y se conservarán como candidatas.</p></div>
+            </div>
+          </div>
+          <div class="premise-callout">
+            <div class="premise-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+            <p class="premise-text">La correlación estadística por sí sola no determina la eliminación de una variable.</p>
+          </div>
+        </div>
+        <div class="bento-card right-column">
+          <div class="table-header-row">
+            <h3 class="section-heading" style="margin-bottom:0">Selección conceptual de variables</h3>
+            <span class="font-mono" style="font-size:.75rem;color:var(--text-muted)">6 DIMENSIONES · 18 INDICADORES</span>
+          </div>
+          <div class="concept-grid">
+            <div class="concept-card"><div class="concept-title"><span class="concept-dot"></span>Vivienda y habitabilidad</div><div class="var-pills"><span class="var-pill">Total de viviendas habitadas</span><span class="var-pill">Viviendas particulares habitadas con consola de videojuegos</span></div></div>
+            <div class="concept-card"><div class="concept-title"><span class="concept-dot"></span>Bienes y equipamiento doméstico</div><div class="var-pills"><span class="var-pill">Viviendas particulares habitadas con PC</span><span class="var-pill">Viviendas particulares habitadas con Automóvil</span><span class="var-pill">Viviendas particulares habitadas con Lavadora</span><span class="var-pill">Viviendas particulares habitadas con Refrigerador</span></div></div>
+            <div class="concept-card"><div class="concept-title"><span class="concept-dot"></span>Composición demográfica</div><div class="var-pills"><span class="var-pill">Población nacida en otra entidad</span><span class="var-pill">Población nacida en la entidad</span><span class="var-pill">Población de 3 a 5 años</span><span class="var-pill">Población de 18 y más</span><span class="var-pill">Población de 60 y más</span></div></div>
+            <div class="concept-card"><div class="concept-title"><span class="concept-dot"></span>Capital humano y empleo</div><div class="var-pills"><span class="var-pill">Grado promedio de escolaridad</span><span class="var-pill">Población económicamente activa Mujeres</span><span class="var-pill">Población económicamente activa Hombres</span></div></div>
+            <div class="concept-card"><div class="concept-title"><span class="concept-dot"></span>Estructura familiar</div><div class="var-pills"><span class="var-pill">Hogares donde el jefe de familia es Hombre</span><span class="var-pill">Hogares donde el jefe de familia es Mujer</span></div></div>
+            <div class="concept-card"><div class="concept-title"><span class="concept-dot"></span>Vulnerabilidad y protección social</div><div class="var-pills"><span class="var-pill">Población con discapacidad</span><span class="var-pill">Población derechohabiente del Seguro Popular</span></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 6 · PCA / K-MEANS ================= -->
+  <section class="slide" id="d6" data-title="PCA y K-Means">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Reducción Dimensional &amp; Agrupamiento</div>
+          <h2 class="slide-title">Análisis de Componentes Principales y Selección K-Means</h2>
+        </div>
+        <div class="slide-counter font-mono">06 / 08</div>
+      </header>
+      <section class="bento-main-grid">
+        <div class="bento-card">
+          <div>
+            <div class="section-pill pill-indigo">Análisis de Componentes Principales</div>
+            <h3 class="card-heading">Adecuación Muestral y Varianza</h3>
+            <div class="pca-kpis">
+              <div class="kpi-box"><div class="kpi-label">Índice KMO</div><div class="kpi-val">0.8397</div><div class="kpi-sub">Adecuación óptima</div></div>
+              <div class="kpi-box"><div class="kpi-label">Esfericidad Bartlett</div><div class="kpi-val">χ² = 2857.2</div><div class="kpi-sub">p &lt; 0.001 (Significativo)</div></div>
+            </div>
+            <div class="variance-box">
+              <div class="var-header"><span class="var-title">3 Componentes (Valores propios &gt; 1)</span><span class="var-total">85.53%</span></div>
+              <div class="var-bar-track"><div class="var-cp1" title="CP1: 52.75%"></div><div class="var-cp2" title="CP2: 23.52%"></div><div class="var-cp3" title="CP3: 9.26%"></div></div>
+              <div class="var-legend"><span><strong>CP1:</strong> 52.75%</span><span><strong>CP2:</strong> 23.52%</span><span><strong>Biplot (CP1+CP2):</strong> 76.27%</span></div>
+            </div>
+          </div>
+          <p class="pca-summary">Los indicadores confirman la pertinencia del <strong>PCA</strong>, logrando sintetizar el <strong>76.27%</strong> de la variabilidad total en el plano principal del biplot.</p>
+        </div>
+        <div class="bento-card">
+          <div>
+            <div class="section-pill pill-blue">Clustering Territorial</div>
+            <h3 class="card-heading">Comparación y Modelo K-Means (6 Grupos)</h3>
+            <p class="model-body">Se evaluaron <strong>Ward, K-Means y GMM</strong>. Aunque Ward (2 grupos) obtuvo mejores métricas puras, <strong>K-Means (6 grupos)</strong> ofreció mayor resolución territorial e interpretativa.</p>
+            <div class="metrics-row">
+              <div class="metric-mini"><div class="metric-mini-label">Silhouette</div><div class="metric-mini-val">0.3299</div></div>
+              <div class="metric-mini"><div class="metric-mini-label">Calinski-H.</div><div class="metric-mini-val">42.7815</div></div>
+              <div class="metric-mini"><div class="metric-mini-label">Davies-B.</div><div class="metric-mini-val">0.9232</div></div>
+            </div>
+            <div class="dist-box">
+              <div class="dist-top"><span class="dist-title">Distribución por Clúster</span><span class="dist-total">70 AGEB TOTALES</span></div>
+              <div class="chips-wrap">
+                <div class="ageb-chip"><span>C1</span>14</div><div class="ageb-chip"><span>C2</span>13</div><div class="ageb-chip"><span>C3</span>11</div>
+                <div class="ageb-chip"><span>C4</span>7</div><div class="ageb-chip"><span>C5</span>13</div><div class="ageb-chip"><span>C6</span>12</div>
+              </div>
+            </div>
+          </div>
+          <div class="goal-callout"><strong>Objetivo:</strong> Identificar 6 perfiles territoriales diferenciados para reconocer oportunidades de inversión y orientar decisiones de desarrollo económico en Metepec.</div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 7 · BIPLOT ================= -->
+  <section class="slide" id="d7" data-title="Biplot Interactivo">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Proyección Multivariada · 76.27% Varianza Explicada</div>
+          <h2 class="slide-title">Biplot Interactivo: AGEBs y Vectores Sociodemográficos</h2>
+        </div>
+        <div class="header-controls">
+          <button class="ctrl-btn active" id="btnAll" onclick="setLayer('all', this)">Todo</button>
+          <button class="ctrl-btn" id="btnAgebs" onclick="setLayer('agebs', this)">Solo AGEBs (70)</button>
+          <button class="ctrl-btn" id="btnVectors" onclick="setLayer('vectors', this)">Solo Vectores (18)</button>
+          <button class="ctrl-btn" id="btnLabels" onclick="toggleLabels(this)">Ocultar Etiquetas</button>
+          <div class="slide-counter font-mono">07 / 08</div>
+        </div>
+      </header>
+      <section class="biplot-layout">
+        <div class="bento-card" style="padding:1rem">
+          <div class="chart-wrapper">
+            <svg id="biplotSvg" viewBox="0 0 920 620" xmlns="http://www.w3.org/2000/svg">
+              <defs><marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#E11D48"/></marker></defs>
+              <g id="gridLayer"></g>
+              <g id="vectorsLayer"></g>
+              <g id="agebsLayer"></g>
+            </svg>
+          </div>
+        </div>
+        <aside class="bento-card side-panel">
+          <div>
+            <h3 class="panel-title">Guía del Biplot</h3>
+            <div class="legend-item"><div class="legend-dot"></div><div class="legend-text"><strong>70 AGEBs (Puntos)</strong><span>Coordenadas en CP1 y CP2 (y CP3 en detalle)</span></div></div>
+            <div class="legend-item"><div class="legend-arrow"></div><div class="legend-text"><strong>18 Variables (Vectores)</strong><span>Dirección e influencia sobre los componentes</span></div></div>
+            <div style="margin-top:1rem"><input type="text" id="searchInput" class="search-box" placeholder="Buscar AGEB (ej. 085A, 760) o variable..." oninput="handleSearch(this.value)"/></div>
+            <div class="inspector-card" id="inspectorCard"><p class="inspector-hint">Pasa el cursor sobre cualquier <strong>punto (AGEB)</strong> o <strong>vector</strong> en el gráfico para inspeccionar sus coordenadas exactas.</p></div>
+          </div>
+          <div class="var-explain"><strong>Ejes principales:</strong><br/>• <strong>CP1 (52.75%):</strong> Bienestar material, escolaridad y equipamiento.<br/>• <strong>CP2 (23.52%):</strong> Estructura demográfica, vivienda y jefatura del hogar.</div>
+        </aside>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 8 · CLUSTERING MODELS ================= -->
+  <section class="slide" id="d8" data-title="Comparación de Modelos">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Benchmarking Estadístico · Validación Interna</div>
+          <h2 class="slide-title">Resultados Comparativos de Modelos de Clustering</h2>
+        </div>
+        <div class="header-actions">
+          <button class="tab-btn active" onclick="switchTab('final', this)">Comparación Final (6 Modelos)</button>
+          <button class="tab-btn" onclick="switchTab('gmm', this)">Resultados GMM (2–8 Grupos)</button>
+          <div class="slide-counter font-mono">08 / 08</div>
+        </div>
+      </header>
+      <section class="bento-card">
+        <div class="view-panel active" id="panel-final">
+          <div class="section-top">
+            <h3 class="section-title">Comparación Final: Métricas de Validación y Distribución de 70 AGEBs</h3>
+            <span class="legend-pill">● Solución equilibrada seleccionada: K-Means (6 grupos)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="left-col">Modelo</th><th>Grupos</th><th>Silhouette</th><th>Calinski-Harabasz</th><th>Davies-Bouldin</th><th>G1</th><th>G2</th><th>G3</th><th>G4</th><th>G5</th><th>G6</th></tr></thead>
+              <tbody>
+                <tr><td class="left-col"><span class="model-name">Ward</span></td><td>2</td><td>0.4233</td><td>48.0049</td><td>0.7533</td><td><span class="group-badge">56</span></td><td><span class="group-badge">14</span></td><td class="zero-val">0</td><td class="zero-val">0</td><td class="zero-val">0</td><td class="zero-val">0</td></tr>
+                <tr><td class="left-col"><span class="model-name">K-Means</span></td><td>2</td><td>0.4233</td><td>48.0049</td><td>0.7533</td><td><span class="group-badge">56</span></td><td><span class="group-badge">14</span></td><td class="zero-val">0</td><td class="zero-val">0</td><td class="zero-val">0</td><td class="zero-val">0</td></tr>
+                <tr><td class="left-col"><span class="model-name">K-Means</span></td><td>5</td><td>0.3268</td><td>44.1508</td><td>0.9379</td><td><span class="group-badge">14</span></td><td><span class="group-badge">18</span></td><td><span class="group-badge">14</span></td><td><span class="group-badge">21</span></td><td><span class="group-badge">3</span></td><td class="zero-val">0</td></tr>
+                <tr><td class="left-col"><span class="model-name">K-Means</span></td><td>3</td><td>0.3460</td><td>46.5191</td><td>1.0530</td><td><span class="group-badge">42</span></td><td><span class="group-badge">14</span></td><td><span class="group-badge">14</span></td><td class="zero-val">0</td><td class="zero-val">0</td><td class="zero-val">0</td></tr>
+                <tr class="selected-model"><td class="left-col"><span class="model-name">K-Means <span class="tag-selected">Seleccionado</span></span></td><td>6</td><td>0.3299</td><td>42.7815</td><td>0.9232</td><td><span class="group-badge">14</span></td><td><span class="group-badge">13</span></td><td><span class="group-badge">11</span></td><td><span class="group-badge">7</span></td><td><span class="group-badge">13</span></td><td><span class="group-badge">12</span></td></tr>
+                <tr><td class="left-col"><span class="model-name">GMM</span></td><td>2</td><td>0.3602</td><td>45.2644</td><td>0.9380</td><td><span class="group-badge">20</span></td><td><span class="group-badge">50</span></td><td class="zero-val">0</td><td class="zero-val">0</td><td class="zero-val">0</td><td class="zero-val">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="view-panel" id="panel-gmm">
+          <div class="gmm-layout">
+            <div>
+              <div class="section-top"><h3 class="section-title">Resultados GMM: 2 a 8 Grupos</h3></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th class="left-col">Modelo</th><th>Grupos</th><th>Silhouette</th><th>Calinski-Harabasz</th><th>Davies-Bouldin</th></tr></thead>
+                  <tbody>
+                    <tr class="selected-model"><td class="left-col"><span class="model-name">GMM</span></td><td>2</td><td>0.3602</td><td>45.2644</td><td>0.9380</td></tr>
+                    <tr><td class="left-col"><span class="model-name">GMM</span></td><td>3</td><td>0.2974</td><td>27.9804</td><td>0.8737</td></tr>
+                    <tr><td class="left-col"><span class="model-name">GMM</span></td><td>4</td><td>0.2258</td><td>24.1845</td><td>1.1805</td></tr>
+                    <tr><td class="left-col"><span class="model-name">GMM</span></td><td>5</td><td>0.1920</td><td>20.8453</td><td>1.1385</td></tr>
+                    <tr><td class="left-col"><span class="model-name">GMM</span></td><td>6</td><td>0.1543</td><td>22.0546</td><td>1.4723</td></tr>
+                    <tr><td class="left-col"><span class="model-name">GMM</span></td><td>7</td><td>0.2430</td><td>30.3752</td><td>1.1536</td></tr>
+                    <tr><td class="left-col"><span class="model-name">GMM</span></td><td>8</td><td>0.3169</td><td>39.2072</td><td>0.9209</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="section-top"><h3 class="section-title">Mejores Configuraciones GMM</h3></div>
+              <div class="best-configs-col">
+                <div class="best-card"><div class="best-card-header"><span class="best-criterion">Mayor Silhouette</span><span class="best-model-pill">GMM · 2 Grupos</span></div><div class="best-metrics-row"><div class="bm-item highlight"><span>Silhouette</span><strong>0.360206</strong></div><div class="bm-item"><span>Calinski-H.</span><strong>45.264402</strong></div><div class="bm-item"><span>Davies-B.</span><strong>0.938030</strong></div></div></div>
+                <div class="best-card"><div class="best-card-header"><span class="best-criterion">Mayor Calinski-Harabasz</span><span class="best-model-pill">GMM · 2 Grupos</span></div><div class="best-metrics-row"><div class="bm-item"><span>Silhouette</span><strong>0.360206</strong></div><div class="bm-item highlight"><span>Calinski-H.</span><strong>45.264402</strong></div><div class="bm-item"><span>Davies-B.</span><strong>0.938030</strong></div></div></div>
+                <div class="best-card"><div class="best-card-header"><span class="best-criterion">Menor Davies-Bouldin</span><span class="best-model-pill">GMM · 3 Grupos</span></div><div class="best-metrics-row"><div class="bm-item"><span>Silhouette</span><strong>0.297358</strong></div><div class="bm-item"><span>Calinski-H.</span><strong>27.980381</strong></div><div class="bm-item highlight"><span>Davies-B.</span><strong>0.873721</strong></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- Modal + tooltip a nivel body (fixed) -->
+  <div class="map-modal" id="mapModal" onclick="checkCloseModal(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Visor Cartográfico · AGEBs y Clústeres de Metepec</div>
+        <div class="modal-actions">
+          <a href="https://indicadorel-ui.github.io/MapaMetepec/" target="_blank" class="modal-link-external">Abrir en pestaña nueva ↗</a>
+          <button class="modal-close" onclick="closeMapModal()">×</button>
+        </div>
+      </div>
+      <div class="modal-iframe-wrap">
+        <iframe src="https://indicadorel-ui.github.io/MapaMetepec/" loading="lazy" title="Mapa Interactivo de Metepec"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="biplot-tooltip" id="tooltip"></div>
+
+  <!-- ================= SCRIPT: NAV ================= -->
+  <script>
+    (function () {
+      const slides  = Array.from(document.querySelectorAll('.slide'));
+      const dotsBox = document.getElementById('navDots');
+      const btnPrev = document.getElementById('navPrev');
+      const btnNext = document.getElementById('navNext');
+      let current = 0;
+
+      slides.forEach((slide, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-dot';
+        btn.textContent = String(i + 1).padStart(2, '0');
+        btn.setAttribute('aria-label', 'Ir a la diapositiva ' + (i + 1));
+        btn.addEventListener('click', () => goTo(i));
+        dotsBox.appendChild(btn);
+      });
+
+      function syncUI() {
+        [...dotsBox.children].forEach((d, k) => d.classList.toggle('active', k === current));
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === slides.length - 1;
+        const t = slides[current].dataset.title;
+        if (t) document.title = t + ' — Metepec';
+      }
+
+      function goTo(index, silent) {
+        if (index < 0 || index >= slides.length || index === current) return;
+        const modal = document.getElementById('mapModal');
+        if (modal) modal.classList.remove('open');
+        slides[current].classList.remove('active');
+        current = index;
+        slides[current].classList.add('active');
+        syncUI();
+        if (!silent) history.replaceState(null, '', '#' + slides[current].id);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('mapModal');
+        if (modal && modal.classList.contains('open')) return;
+        if (e.target.matches('input, textarea, select')) return;
+        switch (e.key) {
+          case 'ArrowRight': case 'PageDown': e.preventDefault(); goTo(current + 1); break;
+          case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); goTo(current - 1); break;
+          case 'Home': e.preventDefault(); goTo(0); break;
+          case 'End':  e.preventDefault(); goTo(slides.length - 1); break;
+        }
+      });
+
+      const hash = location.hash.replace('#', '');
+      const start = slides.findIndex(s => s.id === hash);
+      if (start > 0) {
+        slides[0].classList.remove('active');
+        current = start;
+        slides[current].classList.add('active');
+      }
+      syncUI();
+    })();
+  </script>
+
+  <!-- ================= SCRIPT: D3 selectStep ================= -->
+  <script>
+    function selectStep(el) {
+      document.querySelectorAll('.step-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+
+  <!-- ================= SCRIPT: D4 filtros + modal ================= -->
+  <script>
+    function filterClusters(category, btn) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.clusters-grid .bento-card').forEach(card => {
+        card.classList.toggle('dimmed', category !== 'all' && card.getAttribute('data-category') !== category);
+      });
+    }
+    function openMapModal(){ document.getElementById('mapModal').classList.add('open'); }
+    function closeMapModal(){ document.getElementById('mapModal').classList.remove('open'); }
+    function checkCloseModal(e){ if (e.target.id === 'mapModal') closeMapModal(); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMapModal();
+    });
+  </script>
+
+  <!-- ================= SCRIPT: D7 biplot ================= -->
+  <script>
+    const agebsData = [
+      { id: "258", cp1: -0.748226607, cp2: -1.396816506, cp3: -2.916118436 },
+      { id: "281", cp1: -1.008005433, cp2: 0.193449317, cp3: -1.644661938 },
+      { id: "332", cp1: 1.002368101, cp2: -1.85763272, cp3: -0.820061686 },
+      { id: "351", cp1: 1.515243424, cp2: -2.738555556, cp3: 1.872707407 },
+      { id: "510", cp1: 1.720639629, cp2: -2.848748233, cp3: -0.367782224 },
+      { id: "563", cp1: -1.37270881, cp2: 1.133597371, cp3: 0.091473828 },
+      { id: "578", cp1: -0.822769646, cp2: 1.519697576, cp3: 0.190423866 },
+      { id: "703", cp1: -1.627602299, cp2: 1.760041945, cp3: -3.130943527 },
+      { id: "718", cp1: -0.376723467, cp2: -0.819720606, cp3: -1.66787954 },
+      { id: "722", cp1: -1.688379477, cp2: 0.449223282, cp3: 0.45800135 },
+      { id: "737", cp1: -0.654614623, cp2: 0.966458012, cp3: 0.631818604 },
+      { id: "31", cp1: -6.243290181, cp2: 1.068477512, cp3: 1.989553762 },
+      { id: "760", cp1: -10.10486767, cp2: -2.13149916, cp3: 1.383268029 },
+      { id: "794", cp1: 0.535203478, cp2: -4.76406141, cp3: -1.641635425 },
+      { id: "826", cp1: 1.012268698, cp2: -0.056953948, cp3: -0.515020205 },
+      { id: "830", cp1: 0.54879513, cp2: -0.632944399, cp3: 0.799543042 },
+      { id: "845", cp1: 2.527297264, cp2: 3.371284703, cp3: 0.510912756 },
+      { id: "085A", cp1: 1.831268114, cp2: 3.909075447, cp3: 0.722308205 },
+      { id: "864", cp1: 1.833153605, cp2: 3.652737371, cp3: 1.35515142 },
+      { id: "879", cp1: 3.852482422, cp2: -0.856683097, cp3: 0.722670358 },
+      { id: "883", cp1: 3.563485604, cp2: -2.372075812, cp3: -0.767329035 },
+      { id: "898", cp1: 0.698761434, cp2: -0.807658812, cp3: 1.570198737 },
+      { id: "900", cp1: 4.784726255, cp2: -2.152375025, cp3: 2.456480867 },
+      { id: "402", cp1: -5.247607985, cp2: -0.231205916, cp3: -0.179149426 },
+      { id: "417", cp1: -5.093441452, cp2: -1.099400302, cp3: -0.022630902 },
+      { id: "633", cp1: -4.00901997, cp2: 2.09836773, cp3: -0.447918808 },
+      { id: "648", cp1: -4.548999216, cp2: -0.135855409, cp3: 0.721157952 },
+      { id: "811", cp1: -3.74243744, cp2: 1.620958348, cp3: -1.468666244 },
+      { id: "915", cp1: 1.044252965, cp2: 0.41799287, cp3: 2.070320376 },
+      { id: "092A", cp1: 4.336482391, cp2: -0.502971663, cp3: 1.289670694 },
+      { id: "934", cp1: 1.114758037, cp2: 0.678531477, cp3: 2.065593732 },
+      { id: "949", cp1: -0.165405687, cp2: 0.153528032, cp3: -1.945136868 },
+      { id: "953", cp1: 1.360984011, cp2: 1.102511926, cp3: -0.935879243 },
+      { id: "968", cp1: -0.216129635, cp2: 0.608907802, cp3: 1.475881626 },
+      { id: "972", cp1: -1.157429701, cp2: 0.423870103, cp3: 0.69237022 },
+      { id: "987", cp1: -0.558275211, cp2: -0.627621287, cp3: -0.258513992 },
+      { id: "991", cp1: -2.924053522, cp2: 0.691288132, cp3: 0.138675979 },
+      { id: "1006", cp1: 1.983544741, cp2: -0.828114434, cp3: -0.524638727 },
+      { id: "1010", cp1: 3.382528127, cp2: -0.577716933, cp3: -0.587111042 },
+      { id: "1025", cp1: 1.667953447, cp2: -0.390692299, cp3: -2.792132645 },
+      { id: "103A", cp1: 3.528191986, cp2: 1.764710644, cp3: -1.041631614 },
+      { id: "1044", cp1: 3.252788989, cp2: 2.119703496, cp3: -0.963688692 },
+      { id: "1059", cp1: 1.709695847, cp2: 0.206393069, cp3: -0.756430528 },
+      { id: "1063", cp1: 4.118050666, cp2: 1.871228157, cp3: -1.576753109 },
+      { id: "1078", cp1: 3.521293224, cp2: 1.216875899, cp3: -1.025734922 },
+      { id: "1082", cp1: 0.822923608, cp2: 0.727917433, cp3: -2.135904199 },
+      { id: "1097", cp1: -1.233552543, cp2: -0.013450363, cp3: -0.975326118 },
+      { id: "756", cp1: -1.58904523, cp2: 0.460316448, cp3: 0.198293866 },
+      { id: "110A", cp1: -0.167595331, cp2: -7.463202427, cp3: -2.272457239 },
+      { id: "741", cp1: -4.773929762, cp2: -0.298341341, cp3: 0.988058036 },
+      { id: "1256", cp1: -7.117036932, cp2: -0.867224164, cp3: -0.60740831 },
+      { id: "652", cp1: -3.312084942, cp2: 0.462361851, cp3: 1.373600341 },
+      { id: "667", cp1: -4.270474647, cp2: 0.51304418, cp3: 0.094599197 },
+      { id: "1114", cp1: 1.106376708, cp2: 2.015089383, cp3: 0.993569878 },
+      { id: "1129", cp1: 3.395099902, cp2: 0.700988002, cp3: 0.805122764 },
+      { id: "1133", cp1: 3.367362139, cp2: 1.27976744, cp3: 1.419950204 },
+      { id: "1148", cp1: 3.822995403, cp2: 0.170162592, cp3: 0.875039032 },
+      { id: "1152", cp1: 2.930898519, cp2: 0.316025882, cp3: 0.608247256 },
+      { id: "1167", cp1: 1.294508761, cp2: 3.119850879, cp3: 0.192578894 },
+      { id: "1171", cp1: 1.257195404, cp2: 3.117906847, cp3: -0.913544529 },
+      { id: "1186", cp1: 0.745959692, cp2: 2.622175858, cp3: -1.180651729 },
+      { id: "1190", cp1: 0.254866822, cp2: 2.535306681, cp3: 0.028555475 },
+      { id: "1203", cp1: 1.635965763, cp2: -2.682051416, cp3: 1.569021832 },
+      { id: "1218", cp1: 0.235544142, cp2: 0.178350542, cp3: -1.403778745 },
+      { id: "1222", cp1: 5.114159436, cp2: -3.697896689, cp3: 1.544745226 },
+      { id: "1237", cp1: 0.036546481, cp2: -2.918900755, cp3: 1.435355087 },
+      { id: "1241", cp1: 0.322702573, cp2: -0.675550661, cp3: 0.697879208 },
+      { id: "078A", cp1: -5.130062869, cp2: -0.07852651, cp3: 0.206667393 },
+      { id: "506", cp1: -3.935268596, cp2: 1.038415011, cp3: 0.764496067 },
+      { id: "1260", cp1: 1.049715939, cp2: -5.732141399, cp3: 0.48255708 }
+    ];
+
+    const vectorsData = [
+      { name: "Población nacida en otra entidad", short: "Nacida otra entidad", cp1: 3.418662886, cp2: -3.226647368 },
+      { name: "Población nacida en la entidad (misma entidad federativa)", short: "Nacida en la entidad", cp1: -3.340192226, cp2: 3.329912007 },
+      { name: "Total de viviendas habitadas", short: "Total viviendas hab.", cp1: 1.590729716, cp2: 3.582910364 },
+      { name: "Grado promedio de escolaridad", short: "Escolaridad promedio", cp1: 4.201465251, cp2: -2.597092381 },
+      { name: "Viviendas particulares habitadas", short: "Viv. particulares hab.", cp1: 1.60063305, cp2: 3.571337697 },
+      { name: "Población de 18 años y más", short: "Población 18+", cp1: 4.578348267, cp2: 0.693452878 },
+      { name: "Población de 3 a 5 años", short: "Población 3-5 años", cp1: -4.320266292, cp2: -0.395818311 },
+      { name: "Viviendas particulares habitadas que disponen de computadora, laptop o tablet", short: "Viv. con PC/Laptop", cp1: 4.515035454, cp2: -1.885353015 },
+      { name: "Viviendas particulares habitadas que disponen de automóvil o camioneta", short: "Viv. con Automóvil", cp1: 3.944753042, cp2: -2.428107701 },
+      { name: "Población de 60 años y más", short: "Población 60+", cp1: 3.776691862, cp2: 1.700353035 },
+      { name: "Población económicamente activa femenina", short: "PEA Femenina", cp1: 4.110264237, cp2: 1.056212198 },
+      { name: "Población económicamente activa masculina", short: "PEA Masculina", cp1: -4.123746989, cp2: -0.989053723 },
+      { name: "Viviendas particulares habitadas que disponen de lavadora", short: "Viv. con Lavadora", cp1: 4.740203851, cp2: 0.186324322 },
+      { name: "Viviendas particulares habitadas que disponen de refrigerador", short: "Viv. con Refrigerador", cp1: 4.506289694, cp2: 1.289228567 },
+      { name: "Población con discapacidad", short: "Pob. con discapacidad", cp1: 0.447979147, cp2: 3.572545461 },
+      { name: "Hogares censales con jefatura masculina", short: "Jefatura masculina", cp1: -2.186257266, cp2: -3.405150642 },
+      { name: "Hogares censales con jefatura femenina", short: "Jefatura femenina", cp1: 2.120312764, cp2: 3.450796239 },
+      { name: "Población con derecho a servicios de salud (Seguro Popular)", short: "Seguro Popular", cp1: -4.38612988, cp2: 0.693386097 }
+    ];
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const width = 920;
+    const height = 620;
+    const margin = { top: 45, right: 55, bottom: 50, left: 60 };
+    const xMin = -11.5, xMax = 6.5, yMin = -8.5, yMax = 5.2;
+    const mapX = (x) => margin.left + ((x - xMin) / (xMax - xMin)) * (width - margin.left - margin.right);
+    const mapY = (y) => height - margin.bottom - ((y - yMin) / (yMax - yMin)) * (height - margin.top - margin.bottom);
+    const originX = mapX(0), originY = mapY(0);
+
+    const gridLayer = document.getElementById("gridLayer");
+    const vectorsLayer = document.getElementById("vectorsLayer");
+    const agebsLayer = document.getElementById("agebsLayer");
+    const tooltip = document.getElementById("tooltip");
+    const inspectorCard = document.getElementById("inspectorCard");
+    let showLabels = true;
+
+    function createEl(tag, attrs = {}) {
+      const el = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function drawGrid() {
+      for (let x = -10; x <= 6; x += 2) {
+        const px = mapX(x);
+        gridLayer.appendChild(createEl("line", { x1: px, y1: margin.top, x2: px, y2: height - margin.bottom, stroke: x === 0 ? "#94A3B8" : "#F1F5F9", "stroke-width": x === 0 ? "1.6" : "1", "stroke-dasharray": x === 0 ? "5 4" : "none" }));
+        const label = createEl("text", { x: px, y: height - margin.bottom + 20, "text-anchor": "middle", fill: "#64748B", "font-family": "JetBrains Mono, monospace", "font-size": "11" });
+        label.textContent = x;
+        gridLayer.appendChild(label);
+      }
+      for (let y = -8; y <= 4; y += 2) {
+        const py = mapY(y);
+        gridLayer.appendChild(createEl("line", { x1: margin.left, y1: py, x2: width - margin.right, y2: py, stroke: y === 0 ? "#94A3B8" : "#F1F5F9", "stroke-width": y === 0 ? "1.6" : "1", "stroke-dasharray": y === 0 ? "5 4" : "none" }));
+        const label = createEl("text", { x: margin.left - 12, y: py + 4, "text-anchor": "end", fill: "#64748B", "font-family": "JetBrains Mono, monospace", "font-size": "11" });
+        label.textContent = y;
+        gridLayer.appendChild(label);
+      }
+      const xTitle = createEl("text", { x: width / 2, y: height - 12, "text-anchor": "middle", fill: "#0F172A", "font-family": "Plus Jakarta Sans, sans-serif", "font-weight": "700", "font-size": "13" });
+      xTitle.textContent = "CP1 (52.75% de varianza explicada)";
+      gridLayer.appendChild(xTitle);
+      const yTitle = createEl("text", { x: 18, y: height / 2, "text-anchor": "middle", fill: "#0F172A", "font-family": "Plus Jakarta Sans, sans-serif", "font-weight": "700", "font-size": "13", transform: `rotate(-90, 18, ${height / 2})` });
+      yTitle.textContent = "CP2 (23.52% de varianza explicada)";
+      gridLayer.appendChild(yTitle);
+    }
+
+    function drawVectors() {
+      vectorsData.forEach((v, idx) => {
+        const vx = mapX(v.cp1), vy = mapY(v.cp2);
+        const g = createEl("g", { class: "vector-group", "data-name": v.name.toLowerCase(), "data-idx": idx });
+        g.appendChild(createEl("line", { x1: originX, y1: originY, x2: vx, y2: vy, class: "vector-hitarea" }));
+        g.appendChild(createEl("line", { x1: originX, y1: originY, x2: vx, y2: vy, class: "vector-line", "marker-end": "url(#arrowhead)" }));
+        const offsetX = v.cp1 >= 0 ? 8 : -8;
+        const offsetY = v.cp2 >= 0 ? -6 : 12;
+        const text = createEl("text", { x: vx + offsetX, y: vy + offsetY, "text-anchor": v.cp1 >= 0 ? "start" : "end", class: "vector-text item-label" });
+        text.textContent = v.short;
+        g.appendChild(text);
+        g.addEventListener("mousemove", (e) => showVectorTooltip(e, v));
+        g.addEventListener("mouseleave", hideTooltip);
+        vectorsLayer.appendChild(g);
+      });
+    }
+
+    function drawAgebs() {
+      agebsData.forEach((a) => {
+        const ax = mapX(a.cp1), ay = mapY(a.cp2);
+        const g = createEl("g", { class: "ageb-group", "data-id": a.id.toLowerCase() });
+        const circle = createEl("circle", { cx: ax, cy: ay, r: 5.5, class: "ageb-point" });
+        const label = createEl("text", { x: ax + 7, y: ay + 3, class: "ageb-label item-label" });
+        label.textContent = a.id;
+        g.appendChild(circle); g.appendChild(label);
+        circle.addEventListener("mousemove", (e) => showAgebTooltip(e, a));
+        circle.addEventListener("mouseleave", hideTooltip);
+        agebsLayer.appendChild(g);
+      });
+    }
+
+    function positionTooltip(e) {
+      const pad = 16;
+      let left = e.clientX + pad, top = e.clientY + pad;
+      const rect = tooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 12) left = e.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 12) top = e.clientY - rect.height - pad;
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function showAgebTooltip(e, a) {
+      tooltip.innerHTML = `<span class="tt-badge ageb">AGEB TERRITORIAL</span><div class="tt-title">AGEB ${a.id}</div><div class="tt-coords"><div class="tt-coord-item"><span>CP1</span>${a.cp1.toFixed(4)}</div><div class="tt-coord-item"><span>CP2</span>${a.cp2.toFixed(4)}</div><div class="tt-coord-item"><span>CP3</span>${a.cp3.toFixed(4)}</div></div>`;
+      tooltip.classList.add("visible");
+      positionTooltip(e);
+      inspectorCard.innerHTML = `<div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:#2563EB;margin-bottom:.25rem">AGEB SELECCIONADA</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.25rem;font-weight:800;color:#0F172A;margin-bottom:.65rem">AGEB ${a.id}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.78rem"><div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE"><strong>CP1:</strong><br>${a.cp1.toFixed(3)}</div><div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE"><strong>CP2:</strong><br>${a.cp2.toFixed(3)}</div><div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE"><strong>CP3:</strong><br>${a.cp3.toFixed(3)}</div></div>`;
+    }
+
+    function showVectorTooltip(e, v) {
+      tooltip.innerHTML = `<span class="tt-badge vector">VECTOR DE VARIABLE</span><div class="tt-title">${v.name}</div><div class="tt-coords two-cols"><div class="tt-coord-item"><span>CP1_gráfica</span>${v.cp1.toFixed(4)}</div><div class="tt-coord-item"><span>CP2_gráfica</span>${v.cp2.toFixed(4)}</div></div>`;
+      tooltip.classList.add("visible");
+      positionTooltip(e);
+      inspectorCard.innerHTML = `<div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:#E11D48;margin-bottom:.25rem">VARIABLE EN BIPLOT</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;color:#0F172A;margin-bottom:.65rem;line-height:1.3">${v.name}</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem;font-family:'JetBrains Mono',monospace;font-size:.8rem"><div style="background:#FFF;padding:.45rem;border-radius:6px;border:1px solid #FECDD3"><strong>CP1:</strong> ${v.cp1.toFixed(4)}</div><div style="background:#FFF;padding:.45rem;border-radius:6px;border:1px solid #FECDD3"><strong>CP2:</strong> ${v.cp2.toFixed(4)}</div></div>`;
+    }
+
+    function hideTooltip(){ tooltip.classList.remove("visible"); }
+
+    function setLayer(mode, btn) {
+      document.querySelectorAll("#btnAll, #btnAgebs, #btnVectors").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      agebsLayer.style.display = (mode === "all" || mode === "agebs") ? "block" : "none";
+      vectorsLayer.style.display = (mode === "all" || mode === "vectors") ? "block" : "none";
+    }
+
+    function toggleLabels(btn) {
+      showLabels = !showLabels;
+      btn.textContent = showLabels ? "Ocultar Etiquetas" : "Mostrar Etiquetas";
+      btn.classList.toggle("active", !showLabels);
+      document.querySelectorAll(".item-label").forEach(el => { el.style.opacity = showLabels ? "1" : "0"; });
+    }
+
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      const agebGroups = document.querySelectorAll(".ageb-group");
+      const vectorGroups = document.querySelectorAll(".vector-group");
+      if (!q) {
+        agebGroups.forEach(g => g.classList.remove("dimmed"));
+        vectorGroups.forEach(g => g.classList.remove("dimmed"));
+        return;
+      }
+      agebGroups.forEach(g => g.classList.toggle("dimmed", !g.getAttribute("data-id").includes(q)));
+      vectorGroups.forEach(g => g.classList.toggle("dimmed", !g.getAttribute("data-name").includes(q)));
+    }
+
+    drawGrid();
+    drawVectors();
+    drawAgebs();
+  </script>
+
+  <!-- ================= SCRIPT: D8 tabs ================= -->
+  <script>
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + panelId).classList.add('active');
+    }
+  </script>
+</body>
+</html>
