@@ -259,7 +259,6 @@
     .cluster-tag{font-size:.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;}
     .cluster-title{font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:.5rem;line-height:1.35;}
     .cluster-desc{font-size:.84rem;color:var(--text-secondary);line-height:1.5;}
-    /* Modal mapa */
     .map-modal{
       display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;
       background:rgba(15,23,42,.75);backdrop-filter:blur(6px);
@@ -356,8 +355,20 @@
     .biplot-layout{display:grid;grid-template-columns:1fr 310px;gap:1.25rem;}
     .chart-wrapper{position:relative;width:100%;height:620px;overflow:hidden;border-radius:var(--radius-md);background:#fff;}
     svg#biplotSvg{width:100%;height:100%;display:block;user-select:none;}
-    .ageb-point{fill:var(--accent-blue);fill-opacity:.78;stroke:#fff;stroke-width:1.5;cursor:pointer;transition:r .18s, fill .18s, fill-opacity .18s;}
-    .ageb-point:hover,.ageb-point.highlighted{fill:#1D4ED8;fill-opacity:1;stroke:#93C5FD;stroke-width:3;}
+
+    /* Puntos por clúster */
+    .ageb-point{
+      fill:#94A3B8;
+      stroke:#FFFFFF;
+      stroke-width:1.5;
+      cursor:pointer;
+      transition:r .18s ease, stroke-width .18s ease, filter .18s ease;
+    }
+    .ageb-point:hover, .ageb-point.highlighted{
+      stroke:#FFFFFF;
+      stroke-width:3;
+      filter:brightness(.9) drop-shadow(0 2px 6px rgba(15,23,42,.35));
+    }
     .ageb-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;fill:#475569;pointer-events:none;transition:opacity .2s;}
     .vector-group{cursor:pointer;}
     .vector-line{stroke:#E11D48;stroke-width:1.8;stroke-opacity:.72;transition:stroke-width .18s, stroke-opacity .18s;}
@@ -366,6 +377,55 @@
     .vector-tip{fill:#E11D48;}
     .vector-text{font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;fill:#881337;pointer-events:none;transition:opacity .2s;}
     .dimmed{opacity:.14 !important;}
+
+    /* Badge de clúster en tooltip / inspector */
+    .tt-cluster{
+      display:inline-block;
+      font-family:'JetBrains Mono',monospace;
+      font-size:.68rem;
+      font-weight:700;
+      padding:.2rem .55rem;
+      border-radius:5px;
+      margin-bottom:.55rem;
+      letter-spacing:.02em;
+    }
+
+    /* Leyenda de clústeres */
+    .cluster-legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.45rem;
+      padding:.85rem .35rem .15rem;
+      margin-top:.85rem;
+      border-top:1px solid var(--border-subtle);
+    }
+    .legend-cluster{
+      display:inline-flex;
+      align-items:center;
+      gap:.4rem;
+      padding:.32rem .7rem .32rem .5rem;
+      border-radius:999px;
+      border:1px solid var(--border-subtle);
+      background:var(--bg-card);
+      font-family:'JetBrains Mono',monospace;
+      font-size:.72rem;
+      font-weight:600;
+      color:var(--text-secondary);
+      cursor:pointer;
+      transition:all .18s ease;
+    }
+    .legend-cluster:hover{border-color:#CBD5E1;color:var(--text-primary);transform:translateY(-1px);}
+    .legend-cluster.active{color:var(--text-primary);background:var(--bg-canvas);border-color:#94A3B8;box-shadow:0 0 0 3px rgba(15,23,42,.05);}
+    .legend-cluster .lc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(15,23,42,.08);}
+    .legend-cluster.c1 .lc-dot{background:#F87171;}
+    .legend-cluster.c2 .lc-dot{background:#60A5FA;}
+    .legend-cluster.c3 .lc-dot{background:#34D399;}
+    .legend-cluster.c4 .lc-dot{background:#FBBF24;}
+    .legend-cluster.c5 .lc-dot{background:#A78BFA;}
+    .legend-cluster.c6 .lc-dot{background:#FB923C;}
+    .legend-cluster .lc-count{font-weight:500;color:var(--text-muted);margin-left:.1rem;}
+
+    /* Tooltip flotante + panel */
     .biplot-tooltip{
       position:fixed;pointer-events:none;background:rgba(15,23,42,.96);color:#F8FAFC;
       padding:.85rem 1.05rem;border-radius:12px;
@@ -766,7 +826,7 @@
     <main class="slide-container">
       <header class="slide-header">
         <div>
-          <div class="slide-tag">Proyección Multivariada · 76.27% Varianza Explicada</div>
+          <div class="slide-tag">Proyección Multivariada · 76.27% Varianza Explicada · 6 Clústeres</div>
           <h2 class="slide-title">Biplot Interactivo: AGEBs y Vectores Sociodemográficos</h2>
         </div>
         <div class="header-controls">
@@ -787,14 +847,22 @@
               <g id="agebsLayer"></g>
             </svg>
           </div>
+          <div class="cluster-legend" id="clusterLegend" aria-label="Filtro por clúster">
+            <button class="legend-cluster c1" data-cluster="1" onclick="toggleCluster(1, this)"><span class="lc-dot"></span>C1 · Menor bienestar y equipamiento <span class="lc-count">14</span></button>
+            <button class="legend-cluster c2" data-cluster="2" onclick="toggleCluster(2, this)"><span class="lc-dot"></span>C2 · Población madura y hogares consolidados <span class="lc-count">13</span></button>
+            <button class="legend-cluster c3" data-cluster="3" onclick="toggleCluster(3, this)"><span class="lc-dot"></span>C3 · Alto desarrollo socioeconómico <span class="lc-count">11</span></button>
+            <button class="legend-cluster c4" data-cluster="4" onclick="toggleCluster(4, this)"><span class="lc-dot"></span>C4 · Alto desarrollo y atracción migratoria <span class="lc-count">7</span></button>
+            <button class="legend-cluster c5" data-cluster="5" onclick="toggleCluster(5, this)"><span class="lc-dot"></span>C5 · Consolidación urbana intermedia-alta <span class="lc-count">13</span></button>
+            <button class="legend-cluster c6" data-cluster="6" onclick="toggleCluster(6, this)"><span class="lc-dot"></span>C6 · Desarrollo socioeconómico intermedio <span class="lc-count">12</span></button>
+          </div>
         </div>
         <aside class="bento-card side-panel">
           <div>
             <h3 class="panel-title">Guía del Biplot</h3>
-            <div class="legend-item"><div class="legend-dot"></div><div class="legend-text"><strong>70 AGEBs (Puntos)</strong><span>Coordenadas en CP1 y CP2 (y CP3 en detalle)</span></div></div>
+            <div class="legend-item"><div class="legend-dot"></div><div class="legend-text"><strong>70 AGEBs (Puntos)</strong><span>Color = clúster territorial (C1…C6)</span></div></div>
             <div class="legend-item"><div class="legend-arrow"></div><div class="legend-text"><strong>18 Variables (Vectores)</strong><span>Dirección e influencia sobre los componentes</span></div></div>
-            <div style="margin-top:1rem"><input type="text" id="searchInput" class="search-box" placeholder="Buscar AGEB (ej. 085A, 760) o variable..." oninput="handleSearch(this.value)"/></div>
-            <div class="inspector-card" id="inspectorCard"><p class="inspector-hint">Pasa el cursor sobre cualquier <strong>punto (AGEB)</strong> o <strong>vector</strong> en el gráfico para inspeccionar sus coordenadas exactas.</p></div>
+            <div style="margin-top:1rem"><input type="text" id="searchInput" class="search-box" placeholder="Buscar AGEB (ej. 085A) o variable..." oninput="handleSearch(this.value)"/></div>
+            <div class="inspector-card" id="inspectorCard"><p class="inspector-hint">Pasa el cursor sobre cualquier <strong>punto (AGEB)</strong> o <strong>vector</strong> para inspeccionar sus coordenadas y clúster.</p></div>
           </div>
           <div class="var-explain"><strong>Ejes principales:</strong><br/>• <strong>CP1 (52.75%):</strong> Bienestar material, escolaridad y equipamiento.<br/>• <strong>CP2 (23.52%):</strong> Estructura demográfica, vivienda y jefatura del hogar.</div>
         </aside>
@@ -869,7 +937,7 @@
     </main>
   </section>
 
-  <!-- Modal + tooltip a nivel body (fixed) -->
+  <!-- Modal mapa + tooltip biplot -->
   <div class="map-modal" id="mapModal" onclick="checkCloseModal(event)">
     <div class="modal-content">
       <div class="modal-header">
@@ -887,7 +955,7 @@
 
   <div class="biplot-tooltip" id="tooltip"></div>
 
-  <!-- ================= SCRIPT: NAV ================= -->
+  <!-- ================= SCRIPT: NAVEGACIÓN ================= -->
   <script>
     (function () {
       const slides  = Array.from(document.querySelectorAll('.slide'));
@@ -977,79 +1045,79 @@
     });
   </script>
 
-  <!-- ================= SCRIPT: D7 biplot ================= -->
+  <!-- ================= SCRIPT: D7 biplot con clústeres ================= -->
   <script>
     const agebsData = [
-      { id: "258", cp1: -0.748226607, cp2: -1.396816506, cp3: -2.916118436 },
-      { id: "281", cp1: -1.008005433, cp2: 0.193449317, cp3: -1.644661938 },
-      { id: "332", cp1: 1.002368101, cp2: -1.85763272, cp3: -0.820061686 },
-      { id: "351", cp1: 1.515243424, cp2: -2.738555556, cp3: 1.872707407 },
-      { id: "510", cp1: 1.720639629, cp2: -2.848748233, cp3: -0.367782224 },
-      { id: "563", cp1: -1.37270881, cp2: 1.133597371, cp3: 0.091473828 },
-      { id: "578", cp1: -0.822769646, cp2: 1.519697576, cp3: 0.190423866 },
-      { id: "703", cp1: -1.627602299, cp2: 1.760041945, cp3: -3.130943527 },
-      { id: "718", cp1: -0.376723467, cp2: -0.819720606, cp3: -1.66787954 },
-      { id: "722", cp1: -1.688379477, cp2: 0.449223282, cp3: 0.45800135 },
-      { id: "737", cp1: -0.654614623, cp2: 0.966458012, cp3: 0.631818604 },
-      { id: "31", cp1: -6.243290181, cp2: 1.068477512, cp3: 1.989553762 },
-      { id: "760", cp1: -10.10486767, cp2: -2.13149916, cp3: 1.383268029 },
-      { id: "794", cp1: 0.535203478, cp2: -4.76406141, cp3: -1.641635425 },
-      { id: "826", cp1: 1.012268698, cp2: -0.056953948, cp3: -0.515020205 },
-      { id: "830", cp1: 0.54879513, cp2: -0.632944399, cp3: 0.799543042 },
-      { id: "845", cp1: 2.527297264, cp2: 3.371284703, cp3: 0.510912756 },
-      { id: "085A", cp1: 1.831268114, cp2: 3.909075447, cp3: 0.722308205 },
-      { id: "864", cp1: 1.833153605, cp2: 3.652737371, cp3: 1.35515142 },
-      { id: "879", cp1: 3.852482422, cp2: -0.856683097, cp3: 0.722670358 },
-      { id: "883", cp1: 3.563485604, cp2: -2.372075812, cp3: -0.767329035 },
-      { id: "898", cp1: 0.698761434, cp2: -0.807658812, cp3: 1.570198737 },
-      { id: "900", cp1: 4.784726255, cp2: -2.152375025, cp3: 2.456480867 },
-      { id: "402", cp1: -5.247607985, cp2: -0.231205916, cp3: -0.179149426 },
-      { id: "417", cp1: -5.093441452, cp2: -1.099400302, cp3: -0.022630902 },
-      { id: "633", cp1: -4.00901997, cp2: 2.09836773, cp3: -0.447918808 },
-      { id: "648", cp1: -4.548999216, cp2: -0.135855409, cp3: 0.721157952 },
-      { id: "811", cp1: -3.74243744, cp2: 1.620958348, cp3: -1.468666244 },
-      { id: "915", cp1: 1.044252965, cp2: 0.41799287, cp3: 2.070320376 },
-      { id: "092A", cp1: 4.336482391, cp2: -0.502971663, cp3: 1.289670694 },
-      { id: "934", cp1: 1.114758037, cp2: 0.678531477, cp3: 2.065593732 },
-      { id: "949", cp1: -0.165405687, cp2: 0.153528032, cp3: -1.945136868 },
-      { id: "953", cp1: 1.360984011, cp2: 1.102511926, cp3: -0.935879243 },
-      { id: "968", cp1: -0.216129635, cp2: 0.608907802, cp3: 1.475881626 },
-      { id: "972", cp1: -1.157429701, cp2: 0.423870103, cp3: 0.69237022 },
-      { id: "987", cp1: -0.558275211, cp2: -0.627621287, cp3: -0.258513992 },
-      { id: "991", cp1: -2.924053522, cp2: 0.691288132, cp3: 0.138675979 },
-      { id: "1006", cp1: 1.983544741, cp2: -0.828114434, cp3: -0.524638727 },
-      { id: "1010", cp1: 3.382528127, cp2: -0.577716933, cp3: -0.587111042 },
-      { id: "1025", cp1: 1.667953447, cp2: -0.390692299, cp3: -2.792132645 },
-      { id: "103A", cp1: 3.528191986, cp2: 1.764710644, cp3: -1.041631614 },
-      { id: "1044", cp1: 3.252788989, cp2: 2.119703496, cp3: -0.963688692 },
-      { id: "1059", cp1: 1.709695847, cp2: 0.206393069, cp3: -0.756430528 },
-      { id: "1063", cp1: 4.118050666, cp2: 1.871228157, cp3: -1.576753109 },
-      { id: "1078", cp1: 3.521293224, cp2: 1.216875899, cp3: -1.025734922 },
-      { id: "1082", cp1: 0.822923608, cp2: 0.727917433, cp3: -2.135904199 },
-      { id: "1097", cp1: -1.233552543, cp2: -0.013450363, cp3: -0.975326118 },
-      { id: "756", cp1: -1.58904523, cp2: 0.460316448, cp3: 0.198293866 },
-      { id: "110A", cp1: -0.167595331, cp2: -7.463202427, cp3: -2.272457239 },
-      { id: "741", cp1: -4.773929762, cp2: -0.298341341, cp3: 0.988058036 },
-      { id: "1256", cp1: -7.117036932, cp2: -0.867224164, cp3: -0.60740831 },
-      { id: "652", cp1: -3.312084942, cp2: 0.462361851, cp3: 1.373600341 },
-      { id: "667", cp1: -4.270474647, cp2: 0.51304418, cp3: 0.094599197 },
-      { id: "1114", cp1: 1.106376708, cp2: 2.015089383, cp3: 0.993569878 },
-      { id: "1129", cp1: 3.395099902, cp2: 0.700988002, cp3: 0.805122764 },
-      { id: "1133", cp1: 3.367362139, cp2: 1.27976744, cp3: 1.419950204 },
-      { id: "1148", cp1: 3.822995403, cp2: 0.170162592, cp3: 0.875039032 },
-      { id: "1152", cp1: 2.930898519, cp2: 0.316025882, cp3: 0.608247256 },
-      { id: "1167", cp1: 1.294508761, cp2: 3.119850879, cp3: 0.192578894 },
-      { id: "1171", cp1: 1.257195404, cp2: 3.117906847, cp3: -0.913544529 },
-      { id: "1186", cp1: 0.745959692, cp2: 2.622175858, cp3: -1.180651729 },
-      { id: "1190", cp1: 0.254866822, cp2: 2.535306681, cp3: 0.028555475 },
-      { id: "1203", cp1: 1.635965763, cp2: -2.682051416, cp3: 1.569021832 },
-      { id: "1218", cp1: 0.235544142, cp2: 0.178350542, cp3: -1.403778745 },
-      { id: "1222", cp1: 5.114159436, cp2: -3.697896689, cp3: 1.544745226 },
-      { id: "1237", cp1: 0.036546481, cp2: -2.918900755, cp3: 1.435355087 },
-      { id: "1241", cp1: 0.322702573, cp2: -0.675550661, cp3: 0.697879208 },
-      { id: "078A", cp1: -5.130062869, cp2: -0.07852651, cp3: 0.206667393 },
-      { id: "506", cp1: -3.935268596, cp2: 1.038415011, cp3: 0.764496067 },
-      { id: "1260", cp1: 1.049715939, cp2: -5.732141399, cp3: 0.48255708 }
+      { id:"258",  cp1:-0.748226607, cp2:-1.396816506, cp3:-2.916118436, cluster:6 },
+      { id:"281",  cp1:-1.008005433, cp2: 0.193449317, cp3:-1.644661938, cluster:6 },
+      { id:"332",  cp1: 1.002368101, cp2:-1.85763272,  cp3:-0.820061686, cluster:6 },
+      { id:"351",  cp1: 1.515243424, cp2:-2.738555556, cp3: 1.872707407, cluster:4 },
+      { id:"510",  cp1: 1.720639629, cp2:-2.848748233, cp3:-0.367782224, cluster:4 },
+      { id:"563",  cp1:-1.37270881,  cp2: 1.133597371, cp3: 0.091473828, cluster:5 },
+      { id:"578",  cp1:-0.822769646, cp2: 1.519697576, cp3: 0.190423866, cluster:5 },
+      { id:"703",  cp1:-1.627602299, cp2: 1.760041945, cp3:-3.130943527, cluster:6 },
+      { id:"718",  cp1:-0.376723467, cp2:-0.819720606, cp3:-1.66787954,  cluster:6 },
+      { id:"722",  cp1:-1.688379477, cp2: 0.449223282, cp3: 0.45800135,  cluster:5 },
+      { id:"737",  cp1:-0.654614623, cp2: 0.966458012, cp3: 0.631818604, cluster:5 },
+      { id:"31",   cp1:-6.243290181, cp2: 1.068477512, cp3: 1.989553762, cluster:1 },
+      { id:"760",  cp1:-10.10486767, cp2:-2.13149916,  cp3: 1.383268029, cluster:1 },
+      { id:"794",  cp1: 0.535203478, cp2:-4.76406141,  cp3:-1.641635425, cluster:4 },
+      { id:"826",  cp1: 1.012268698, cp2:-0.056953948, cp3:-0.515020205, cluster:6 },
+      { id:"830",  cp1: 0.54879513,  cp2:-0.632944399, cp3: 0.799543042, cluster:5 },
+      { id:"845",  cp1: 2.527297264, cp2: 3.371284703, cp3: 0.510912756, cluster:2 },
+      { id:"085A", cp1: 1.831268114, cp2: 3.909075447, cp3: 0.722308205, cluster:2 },
+      { id:"864",  cp1: 1.833153605, cp2: 3.652737371, cp3: 1.35515142,  cluster:2 },
+      { id:"879",  cp1: 3.852482422, cp2:-0.856683097, cp3: 0.722670358, cluster:3 },
+      { id:"883",  cp1: 3.563485604, cp2:-2.372075812, cp3:-0.767329035, cluster:3 },
+      { id:"898",  cp1: 0.698761434, cp2:-0.807658812, cp3: 1.570198737, cluster:5 },
+      { id:"900",  cp1: 4.784726255, cp2:-2.152375025, cp3: 2.456480867, cluster:3 },
+      { id:"402",  cp1:-5.247607985, cp2:-0.231205916, cp3:-0.179149426, cluster:1 },
+      { id:"417",  cp1:-5.093441452, cp2:-1.099400302, cp3:-0.022630902, cluster:1 },
+      { id:"633",  cp1:-4.00901997,  cp2: 2.09836773,  cp3:-0.447918808, cluster:1 },
+      { id:"648",  cp1:-4.548999216, cp2:-0.135855409, cp3: 0.721157952, cluster:1 },
+      { id:"811",  cp1:-3.74243744,  cp2: 1.620958348, cp3:-1.468666244, cluster:1 },
+      { id:"915",  cp1: 1.044252965, cp2: 0.41799287,  cp3: 2.070320376, cluster:5 },
+      { id:"092A", cp1: 4.336482391, cp2:-0.502971663, cp3: 1.289670694, cluster:3 },
+      { id:"934",  cp1: 1.114758037, cp2: 0.678531477, cp3: 2.065593732, cluster:5 },
+      { id:"949",  cp1:-0.165405687, cp2: 0.153528032, cp3:-1.945136868, cluster:6 },
+      { id:"953",  cp1: 1.360984011, cp2: 1.102511926, cp3:-0.935879243, cluster:2 },
+      { id:"968",  cp1:-0.216129635, cp2: 0.608907802, cp3: 1.475881626, cluster:5 },
+      { id:"972",  cp1:-1.157429701, cp2: 0.423870103, cp3: 0.69237022,  cluster:5 },
+      { id:"987",  cp1:-0.558275211, cp2:-0.627621287, cp3:-0.258513992, cluster:5 },
+      { id:"991",  cp1:-2.924053522, cp2: 0.691288132, cp3: 0.138675979, cluster:1 },
+      { id:"1006", cp1: 1.983544741, cp2:-0.828114434, cp3:-0.524638727, cluster:3 },
+      { id:"1010", cp1: 3.382528127, cp2:-0.577716933, cp3:-0.587111042, cluster:3 },
+      { id:"1025", cp1: 1.667953447, cp2:-0.390692299, cp3:-2.792132645, cluster:6 },
+      { id:"103A", cp1: 3.528191986, cp2: 1.764710644, cp3:-1.041631614, cluster:2 },
+      { id:"1044", cp1: 3.252788989, cp2: 2.119703496, cp3:-0.963688692, cluster:2 },
+      { id:"1059", cp1: 1.709695847, cp2: 0.206393069, cp3:-0.756430528, cluster:6 },
+      { id:"1063", cp1: 4.118050666, cp2: 1.871228157, cp3:-1.576753109, cluster:2 },
+      { id:"1078", cp1: 3.521293224, cp2: 1.216875899, cp3:-1.025734922, cluster:2 },
+      { id:"1082", cp1: 0.822923608, cp2: 0.727917433, cp3:-2.135904199, cluster:6 },
+      { id:"1097", cp1:-1.233552543, cp2:-0.013450363, cp3:-0.975326118, cluster:6 },
+      { id:"756",  cp1:-1.58904523,  cp2: 0.460316448, cp3: 0.198293866, cluster:5 },
+      { id:"110A", cp1:-0.167595331, cp2:-7.463202427, cp3:-2.272457239, cluster:4 },
+      { id:"741",  cp1:-4.773929762, cp2:-0.298341341, cp3: 0.988058036, cluster:1 },
+      { id:"1256", cp1:-7.117036932, cp2:-0.867224164, cp3:-0.60740831,  cluster:1 },
+      { id:"652",  cp1:-3.312084942, cp2: 0.462361851, cp3: 1.373600341, cluster:1 },
+      { id:"667",  cp1:-4.270474647, cp2: 0.51304418,  cp3: 0.094599197, cluster:1 },
+      { id:"1114", cp1: 1.106376708, cp2: 2.015089383, cp3: 0.993569878, cluster:2 },
+      { id:"1129", cp1: 3.395099902, cp2: 0.700988002, cp3: 0.805122764, cluster:3 },
+      { id:"1133", cp1: 3.367362139, cp2: 1.27976744,  cp3: 1.419950204, cluster:3 },
+      { id:"1148", cp1: 3.822995403, cp2: 0.170162592, cp3: 0.875039032, cluster:3 },
+      { id:"1152", cp1: 2.930898519, cp2: 0.316025882, cp3: 0.608247256, cluster:3 },
+      { id:"1167", cp1: 1.294508761, cp2: 3.119850879, cp3: 0.192578894, cluster:2 },
+      { id:"1171", cp1: 1.257195404, cp2: 3.117906847, cp3:-0.913544529, cluster:2 },
+      { id:"1186", cp1: 0.745959692, cp2: 2.622175858, cp3:-1.180651729, cluster:2 },
+      { id:"1190", cp1: 0.254866822, cp2: 2.535306681, cp3: 0.028555475, cluster:2 },
+      { id:"1203", cp1: 1.635965763, cp2:-2.682051416, cp3: 1.569021832, cluster:4 },
+      { id:"1218", cp1: 0.235544142, cp2: 0.178350542, cp3:-1.403778745, cluster:6 },
+      { id:"1222", cp1: 5.114159436, cp2:-3.697896689, cp3: 1.544745226, cluster:3 },
+      { id:"1237", cp1: 0.036546481, cp2:-2.918900755, cp3: 1.435355087, cluster:4 },
+      { id:"1241", cp1: 0.322702573, cp2:-0.675550661, cp3: 0.697879208, cluster:5 },
+      { id:"078A", cp1:-5.130062869, cp2:-0.07852651,  cp3: 0.206667393, cluster:1 },
+      { id:"506",  cp1:-3.935268596, cp2: 1.038415011, cp3: 0.764496067, cluster:1 },
+      { id:"1260", cp1: 1.049715939, cp2:-5.732141399, cp3: 0.48255708,  cluster:4 }
     ];
 
     const vectorsData = [
@@ -1073,9 +1141,17 @@
       { name: "Población con derecho a servicios de salud (Seguro Popular)", short: "Seguro Popular", cp1: -4.38612988, cp2: 0.693386097 }
     ];
 
+    const CLUSTER_COLORS = {
+      1: { base:'#F87171', hover:'#EF4444', soft:'#FEE2E2', text:'#B91C1C', name:'Rezago en equipamiento' },
+      2: { base:'#60A5FA', hover:'#3B82F6', soft:'#DBEAFE', text:'#1D4ED8', name:'Perfil residencial maduro' },
+      3: { base:'#34D399', hover:'#10B981', soft:'#D1FAE5', text:'#047857', name:'Alto nivel socioeconómico' },
+      4: { base:'#FBBF24', hover:'#F59E0B', soft:'#FEF3C7', text:'#B45309', name:'Alto desarrollo + migración' },
+      5: { base:'#A78BFA', hover:'#8B5CF6', soft:'#EDE9FE', text:'#6D28D9', name:'Consolidación habitacional' },
+      6: { base:'#FB923C', hover:'#F97316', soft:'#FFEDD5', text:'#C2410C', name:'Perfil socioeconómico mixto' }
+    };
+
     const svgNS = "http://www.w3.org/2000/svg";
-    const width = 920;
-    const height = 620;
+    const width = 920, height = 620;
     const margin = { top: 45, right: 55, bottom: 50, left: 60 };
     const xMin = -11.5, xMax = 6.5, yMin = -8.5, yMax = 5.2;
     const mapX = (x) => margin.left + ((x - xMin) / (xMax - xMin)) * (width - margin.left - margin.right);
@@ -1098,22 +1174,49 @@
     function drawGrid() {
       for (let x = -10; x <= 6; x += 2) {
         const px = mapX(x);
-        gridLayer.appendChild(createEl("line", { x1: px, y1: margin.top, x2: px, y2: height - margin.bottom, stroke: x === 0 ? "#94A3B8" : "#F1F5F9", "stroke-width": x === 0 ? "1.6" : "1", "stroke-dasharray": x === 0 ? "5 4" : "none" }));
-        const label = createEl("text", { x: px, y: height - margin.bottom + 20, "text-anchor": "middle", fill: "#64748B", "font-family": "JetBrains Mono, monospace", "font-size": "11" });
+        gridLayer.appendChild(createEl("line", {
+          x1: px, y1: margin.top, x2: px, y2: height - margin.bottom,
+          stroke: x === 0 ? "#94A3B8" : "#F1F5F9",
+          "stroke-width": x === 0 ? "1.6" : "1",
+          "stroke-dasharray": x === 0 ? "5 4" : "none"
+        }));
+        const label = createEl("text", {
+          x: px, y: height - margin.bottom + 20,
+          "text-anchor": "middle", fill: "#64748B",
+          "font-family": "JetBrains Mono, monospace", "font-size": "11"
+        });
         label.textContent = x;
         gridLayer.appendChild(label);
       }
       for (let y = -8; y <= 4; y += 2) {
         const py = mapY(y);
-        gridLayer.appendChild(createEl("line", { x1: margin.left, y1: py, x2: width - margin.right, y2: py, stroke: y === 0 ? "#94A3B8" : "#F1F5F9", "stroke-width": y === 0 ? "1.6" : "1", "stroke-dasharray": y === 0 ? "5 4" : "none" }));
-        const label = createEl("text", { x: margin.left - 12, y: py + 4, "text-anchor": "end", fill: "#64748B", "font-family": "JetBrains Mono, monospace", "font-size": "11" });
+        gridLayer.appendChild(createEl("line", {
+          x1: margin.left, y1: py, x2: width - margin.right, y2: py,
+          stroke: y === 0 ? "#94A3B8" : "#F1F5F9",
+          "stroke-width": y === 0 ? "1.6" : "1",
+          "stroke-dasharray": y === 0 ? "5 4" : "none"
+        }));
+        const label = createEl("text", {
+          x: margin.left - 12, y: py + 4,
+          "text-anchor": "end", fill: "#64748B",
+          "font-family": "JetBrains Mono, monospace", "font-size": "11"
+        });
         label.textContent = y;
         gridLayer.appendChild(label);
       }
-      const xTitle = createEl("text", { x: width / 2, y: height - 12, "text-anchor": "middle", fill: "#0F172A", "font-family": "Plus Jakarta Sans, sans-serif", "font-weight": "700", "font-size": "13" });
+      const xTitle = createEl("text", {
+        x: width / 2, y: height - 12, "text-anchor": "middle",
+        fill: "#0F172A", "font-family": "Plus Jakarta Sans, sans-serif",
+        "font-weight": "700", "font-size": "13"
+      });
       xTitle.textContent = "CP1 (52.75% de varianza explicada)";
       gridLayer.appendChild(xTitle);
-      const yTitle = createEl("text", { x: 18, y: height / 2, "text-anchor": "middle", fill: "#0F172A", "font-family": "Plus Jakarta Sans, sans-serif", "font-weight": "700", "font-size": "13", transform: `rotate(-90, 18, ${height / 2})` });
+      const yTitle = createEl("text", {
+        x: 18, y: height / 2, "text-anchor": "middle",
+        fill: "#0F172A", "font-family": "Plus Jakarta Sans, sans-serif",
+        "font-weight": "700", "font-size": "13",
+        transform: `rotate(-90, 18, ${height / 2})`
+      });
       yTitle.textContent = "CP2 (23.52% de varianza explicada)";
       gridLayer.appendChild(yTitle);
     }
@@ -1126,7 +1229,11 @@
         g.appendChild(createEl("line", { x1: originX, y1: originY, x2: vx, y2: vy, class: "vector-line", "marker-end": "url(#arrowhead)" }));
         const offsetX = v.cp1 >= 0 ? 8 : -8;
         const offsetY = v.cp2 >= 0 ? -6 : 12;
-        const text = createEl("text", { x: vx + offsetX, y: vy + offsetY, "text-anchor": v.cp1 >= 0 ? "start" : "end", class: "vector-text item-label" });
+        const text = createEl("text", {
+          x: vx + offsetX, y: vy + offsetY,
+          "text-anchor": v.cp1 >= 0 ? "start" : "end",
+          class: "vector-text item-label"
+        });
         text.textContent = v.short;
         g.appendChild(text);
         g.addEventListener("mousemove", (e) => showVectorTooltip(e, v));
@@ -1138,13 +1245,31 @@
     function drawAgebs() {
       agebsData.forEach((a) => {
         const ax = mapX(a.cp1), ay = mapY(a.cp2);
-        const g = createEl("g", { class: "ageb-group", "data-id": a.id.toLowerCase() });
-        const circle = createEl("circle", { cx: ax, cy: ay, r: 5.5, class: "ageb-point" });
+        const c = CLUSTER_COLORS[a.cluster] || { base:'#94A3B8', hover:'#64748B' };
+
+        const g = createEl("g", {
+          class: "ageb-group",
+          "data-id": a.id.toLowerCase(),
+          "data-cluster": a.cluster
+        });
+
+        const circle = createEl("circle", {
+          cx: ax, cy: ay, r: 5.5,
+          class: "ageb-point",
+          fill: c.base
+        });
+
         const label = createEl("text", { x: ax + 7, y: ay + 3, class: "ageb-label item-label" });
         label.textContent = a.id;
-        g.appendChild(circle); g.appendChild(label);
+
+        g.appendChild(circle);
+        g.appendChild(label);
+
+        circle.addEventListener("mouseenter", () => circle.setAttribute("fill", c.hover));
+        circle.addEventListener("mouseleave", () => circle.setAttribute("fill", c.base));
         circle.addEventListener("mousemove", (e) => showAgebTooltip(e, a));
         circle.addEventListener("mouseleave", hideTooltip);
+
         agebsLayer.appendChild(g);
       });
     }
@@ -1156,29 +1281,62 @@
       if (left + rect.width > window.innerWidth - 12) left = e.clientX - rect.width - pad;
       if (top + rect.height > window.innerHeight - 12) top = e.clientY - rect.height - pad;
       tooltip.style.left = `${left}px`;
-      tooltip.style.top = `${top}px`;
+      tooltip.style.top  = `${top}px`;
     }
 
     function showAgebTooltip(e, a) {
-      tooltip.innerHTML = `<span class="tt-badge ageb">AGEB TERRITORIAL</span><div class="tt-title">AGEB ${a.id}</div><div class="tt-coords"><div class="tt-coord-item"><span>CP1</span>${a.cp1.toFixed(4)}</div><div class="tt-coord-item"><span>CP2</span>${a.cp2.toFixed(4)}</div><div class="tt-coord-item"><span>CP3</span>${a.cp3.toFixed(4)}</div></div>`;
+      const c = CLUSTER_COLORS[a.cluster] || { base:'#94A3B8', soft:'#F1F5F9', text:'#475569', name:'—' };
+      const badge = `<span class="tt-cluster" style="background:${c.soft};color:${c.text};">C${a.cluster} · ${c.name}</span>`;
+
+      tooltip.innerHTML = `
+        <span class="tt-badge ageb">AGEB TERRITORIAL</span>
+        <div class="tt-title">AGEB ${a.id}</div>
+        ${badge}
+        <div class="tt-coords">
+          <div class="tt-coord-item"><span>CP1</span>${a.cp1.toFixed(4)}</div>
+          <div class="tt-coord-item"><span>CP2</span>${a.cp2.toFixed(4)}</div>
+          <div class="tt-coord-item"><span>CP3</span>${a.cp3.toFixed(4)}</div>
+        </div>`;
       tooltip.classList.add("visible");
       positionTooltip(e);
-      inspectorCard.innerHTML = `<div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:#2563EB;margin-bottom:.25rem">AGEB SELECCIONADA</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.25rem;font-weight:800;color:#0F172A;margin-bottom:.65rem">AGEB ${a.id}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.78rem"><div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE"><strong>CP1:</strong><br>${a.cp1.toFixed(3)}</div><div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE"><strong>CP2:</strong><br>${a.cp2.toFixed(3)}</div><div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE"><strong>CP3:</strong><br>${a.cp3.toFixed(3)}</div></div>`;
+
+      inspectorCard.innerHTML = `
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:#2563EB;margin-bottom:.25rem;">AGEB SELECCIONADA</div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.25rem;font-weight:800;color:#0F172A;margin-bottom:.35rem;">AGEB ${a.id}</div>
+        <div style="margin-bottom:.65rem;">${badge}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;">
+          <div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE;"><strong>CP1:</strong><br>${a.cp1.toFixed(3)}</div>
+          <div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE;"><strong>CP2:</strong><br>${a.cp2.toFixed(3)}</div>
+          <div style="background:#FFF;padding:.4rem;border-radius:6px;border:1px solid #DBEAFE;"><strong>CP3:</strong><br>${a.cp3.toFixed(3)}</div>
+        </div>`;
     }
 
     function showVectorTooltip(e, v) {
-      tooltip.innerHTML = `<span class="tt-badge vector">VECTOR DE VARIABLE</span><div class="tt-title">${v.name}</div><div class="tt-coords two-cols"><div class="tt-coord-item"><span>CP1_gráfica</span>${v.cp1.toFixed(4)}</div><div class="tt-coord-item"><span>CP2_gráfica</span>${v.cp2.toFixed(4)}</div></div>`;
+      tooltip.innerHTML = `
+        <span class="tt-badge vector">VECTOR DE VARIABLE</span>
+        <div class="tt-title">${v.name}</div>
+        <div class="tt-coords two-cols">
+          <div class="tt-coord-item"><span>CP1_gráfica</span>${v.cp1.toFixed(4)}</div>
+          <div class="tt-coord-item"><span>CP2_gráfica</span>${v.cp2.toFixed(4)}</div>
+        </div>`;
       tooltip.classList.add("visible");
       positionTooltip(e);
-      inspectorCard.innerHTML = `<div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:#E11D48;margin-bottom:.25rem">VARIABLE EN BIPLOT</div><div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;color:#0F172A;margin-bottom:.65rem;line-height:1.3">${v.name}</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem;font-family:'JetBrains Mono',monospace;font-size:.8rem"><div style="background:#FFF;padding:.45rem;border-radius:6px;border:1px solid #FECDD3"><strong>CP1:</strong> ${v.cp1.toFixed(4)}</div><div style="background:#FFF;padding:.45rem;border-radius:6px;border:1px solid #FECDD3"><strong>CP2:</strong> ${v.cp2.toFixed(4)}</div></div>`;
+
+      inspectorCard.innerHTML = `
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:#E11D48;margin-bottom:.25rem;">VARIABLE EN BIPLOT</div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;color:#0F172A;margin-bottom:.65rem;line-height:1.3;">${v.name}</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;">
+          <div style="background:#FFF;padding:.45rem;border-radius:6px;border:1px solid #FECDD3;"><strong>CP1:</strong> ${v.cp1.toFixed(4)}</div>
+          <div style="background:#FFF;padding:.45rem;border-radius:6px;border:1px solid #FECDD3;"><strong>CP2:</strong> ${v.cp2.toFixed(4)}</div>
+        </div>`;
     }
 
-    function hideTooltip(){ tooltip.classList.remove("visible"); }
+    function hideTooltip() { tooltip.classList.remove("visible"); }
 
     function setLayer(mode, btn) {
       document.querySelectorAll("#btnAll, #btnAgebs, #btnVectors").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      agebsLayer.style.display = (mode === "all" || mode === "agebs") ? "block" : "none";
+      agebsLayer.style.display   = (mode === "all" || mode === "agebs")   ? "block" : "none";
       vectorsLayer.style.display = (mode === "all" || mode === "vectors") ? "block" : "none";
     }
 
@@ -1189,22 +1347,41 @@
       document.querySelectorAll(".item-label").forEach(el => { el.style.opacity = showLabels ? "1" : "0"; });
     }
 
+    let activeClusterFilter = null;
+    let activeSearchQuery   = '';
+
+    function applyFilters() {
+      const q = activeSearchQuery.trim().toLowerCase();
+      document.querySelectorAll(".ageb-group").forEach(g => {
+        const id      = g.getAttribute("data-id");
+        const cluster = parseInt(g.getAttribute("data-cluster"), 10);
+        const okSearch  = !q || id.includes(q);
+        const okCluster = activeClusterFilter === null || cluster === activeClusterFilter;
+        g.classList.toggle("dimmed", !okSearch || !okCluster);
+      });
+      document.querySelectorAll(".vector-group").forEach(g => {
+        const name = g.getAttribute("data-name");
+        g.classList.toggle("dimmed", !!q && !name.includes(q));
+      });
+    }
+
+    function toggleCluster(n, btn) {
+      activeClusterFilter = (activeClusterFilter === n) ? null : n;
+      document.querySelectorAll(".legend-cluster").forEach(b =>
+        b.classList.toggle("active", parseInt(b.dataset.cluster, 10) === activeClusterFilter)
+      );
+      applyFilters();
+    }
+
     function handleSearch(query) {
-      const q = query.trim().toLowerCase();
-      const agebGroups = document.querySelectorAll(".ageb-group");
-      const vectorGroups = document.querySelectorAll(".vector-group");
-      if (!q) {
-        agebGroups.forEach(g => g.classList.remove("dimmed"));
-        vectorGroups.forEach(g => g.classList.remove("dimmed"));
-        return;
-      }
-      agebGroups.forEach(g => g.classList.toggle("dimmed", !g.getAttribute("data-id").includes(q)));
-      vectorGroups.forEach(g => g.classList.toggle("dimmed", !g.getAttribute("data-name").includes(q)));
+      activeSearchQuery = query;
+      applyFilters();
     }
 
     drawGrid();
     drawVectors();
     drawAgebs();
+    applyFilters();
   </script>
 
   <!-- ================= SCRIPT: D8 tabs ================= -->
